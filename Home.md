@@ -6,6 +6,7 @@
 ---
 
 ## 2. Diagrama de Contexto
+
 El siguiente diagrama delimita la frontera del sistema **Trotamundos** y sus interacciones con actores humanos y sistemas externos:
 
 ```mermaid
@@ -18,7 +19,7 @@ graph TD
     Trotamundos -->|APIs Estándar REST/JSON| TravelAPIs[APIs Terceros: Aerolíneas, Hoteles, Rentadoras, Trenes, Buses]
     Trotamundos -->|Polling IMAP / OAuth| EmailProviders[Proveedores de Correo: Gmail, Outlook, etc.]
 ```
-
+Elegimos Polling IMAP / OAuth para la comunicación de nuestro sistema con la api de correos electronicos porque nos da compatibilidad universal con cualquier proveedor de correo, respeta la restricción de privacidad y seguridad (CON2 / QA5) mediante autenticación autorizada con tokens OAuth, y nos permite controlar la carga de trabajo en segundo plano (QA1 - Escalabilidad).
 ---
 
 ## 3. Architectural Drivers Priorizados
