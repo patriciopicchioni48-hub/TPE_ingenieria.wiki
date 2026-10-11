@@ -14,8 +14,6 @@ graph TD
     Trotamundos -->|Export| DataTeam[Equipo de Analítica de Datos]
 
 
-A continuación, dejamos plasmado los drivers que vamos a utilizar para desarrollar este software, priorizando de más alta prioridad a más baja prioridad: 
-
 ## Architectural Drivers Priorizados
 
 | Prioridad | ID | Categoría | Descripción / Escenario | Rationale e Impacto Arquitectónico |
