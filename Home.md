@@ -19,7 +19,7 @@ graph TD
     Trotamundos -->|APIs Estándar REST/JSON| TravelAPIs[APIs Terceros: Aerolíneas, Hoteles, Rentadoras, Trenes, Buses]
     Trotamundos -->|Polling IMAP / OAuth| EmailProviders[Proveedores de Correo: Gmail, Outlook, etc.]
 ```
-    %% Explicacion de porque se uso eso para la comunicacion
+    %% Explicación de porque se uso eso para la comunicación
     Comunicación User/Sistema --> Usamos http para el canal del envio y rest para el estilo arquitectonico, (Ej: vuelos/123)
     Comunicación Sistema/Api terceros --> Usamos REST para tener el estilo arquitectonico y json para el formato de mensaje
     Comunicación Sistema/Probedores de correo --> Elegimos Polling IMAP / OAuth para la comunicación de porque nos da compatibilidad universal     con cualquier proveedor de correo, respeta la restricción de privacidad y seguridad (CON2 / QA5) mediante autenticación autorizada con tokens OAuth, y nos permite controlar la carga de trabajo en segundo plano.
