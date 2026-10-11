@@ -13,7 +13,7 @@ El siguiente diagrama delimita la frontera del sistema **Trotamundos** y sus int
 graph TD
     %% Actores Humanos
     UserWeb[Usuario Web] -->|HTTP / REST| Trotamundos[Sistema Trotamundos]
-    UserMobile[Usuario Mobile - Native/GPS] -->|HTTP / REST| Trotamundos
+    UserMobile[Usuario Mobile] -->|HTTP / REST| Trotamundos
 
     %% Sistemas Externos de Ingesta e Integración
     Trotamundos -->|APIs Estándar REST/JSON| TravelAPIs[APIs Terceros: Aerolíneas, Hoteles, Rentadoras, Trenes, Buses]
