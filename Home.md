@@ -17,11 +17,6 @@ graph TD
     %% Sistemas Externos de Ingesta e Integración
     Trotamundos -->|APIs Estándar REST/JSON| TravelAPIs[APIs Terceros: Aerolíneas, Hoteles, Rentadoras, Trenes, Buses]
     Trotamundos -->|Polling IMAP / OAuth| EmailProviders[Proveedores de Correo: Gmail, Outlook, etc.]
-    Trotamundos -->|API de Soporte| TravelAgency[Agencia de Viajes Preferida]
-    Trotamundos -->|APIs de Redes Sociales| SocialMedia[Redes Sociales - Compartir Itinerarios]
-
-    %% Internos
-    Trotamundos -->|Exportación / Ingesta ETL| DataTeam[Equipo de Analítica de Datos]
 ```
 
 ---
