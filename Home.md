@@ -12,7 +12,7 @@ graph TD
     Trotamundos -->|IMAP/POP3/API| EmailProviders[Proveedores de Correo: Gmail, Outlook]
     Trotamundos -->|API Support| TravelAgency[Agencia de Viajes Preferida]
     Trotamundos -->|Export| DataTeam[Equipo de Analítica de Datos]
-
+```
 
 ## Architectural Drivers Priorizados
 
