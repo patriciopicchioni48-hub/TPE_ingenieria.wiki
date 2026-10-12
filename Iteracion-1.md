@@ -73,11 +73,11 @@ graph TD
     EXT_APIS["APIs de Terceros<br/>(Aerolíneas, Hoteles, etc.)"]
     EXT_MAIL["Servidores de Mail<br/>(Gmail, Outlook, etc.)"]
 
-    CLIENT -->|"1. HTTPS / REST (JSON)"| GW
-    GW -->|"2. HTTP/REST interno (Sincrónico)"| CTRL
-    CTRL -->|"3. HTTP/REST interno (Sincrónico)"| ROUTER
-    ROUTER -->|"4a. HTTP/REST interno"| ADAPT_3RD
-    ROUTER -->|"4b. Cola de Mensajes"| ADAPT_MAIL
-    ADAPT_3RD -->|"5a. HTTPS / REST (JSON)"| EXT_APIS
-    ADAPT_MAIL -->|"5b. IMAP / OAuth2"| EXT_MAIL
+    CLIENT -->|"HTTPS / REST (JSON)"| GW
+    GW -->|"HTTP/REST interno (Sincrónico)"| CTRL
+    CTRL -->|"HTTP/REST interno (Sincrónico)"| ROUTER
+    ROUTER -->|"HTTP/REST interno"| ADAPT_3RD
+    ROUTER -->|"Cola de Mensajes"| ADAPT_MAIL
+    ADAPT_3RD -->|"HTTPS / REST (JSON)"| EXT_APIS
+    ADAPT_MAIL -->|"IMAP / OAuth2"| EXT_MAIL
 ```
