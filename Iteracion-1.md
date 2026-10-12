@@ -31,37 +31,51 @@ Las tácticas que voy usar para satisfacer los QA van a ser las siguientes:
  **API ESTANDAR**, que esta me permite comunicar correctamente con otras apis, como la de los aeropuertos o las de los gmail.
 
 ## Paso 5: Intanciar los elementos de la arquitectura, asignar responsabilidades y definir como se relacionan esas instancias 
+En este paso se estructuran los módulos principales que componen el sistema Trotamundos, asignando sus responsabilidades y definiendo los mecanismos de comunicación entre ellos.
+
+### Componentes Instanciados y Responsabilidades
+
+**API Gateway (Modulo de Entrada y Autenticación):**
+   * **Responsabilidad:** Recibe las peticiones HTTP/HTTPS entrantes desde los clientes (Web y Mobile), desencripta/desempaqueta el contenido y valida la identidad del usuario.
+   * **Relación:** Se comunica de forma sincrónica (vía HTTP/REST interno) con el Controlador de Carga.
+
+**Controlador de Carga y Concurrencia (Rate Limiter / Load Controller):**
+   * **Responsabilidad:** Gestiona las peticiones concurrentes, limita la tasa de peticiones (*Rate Limiting*) y maneja el procesamiento en paralelo para evitar la saturación del sistema ante picos de tráfico.
+   * **Relación:** Envía la solicitud procesada al Enrutador de Servicios.
+
+**Enrutador de Servicios (Dispatcher / Router):**
+   * **Responsabilidad:** Evalúa la naturaleza de la petición recibida y determina hacia qué integrador específico debe dirigir el mensaje (APIs de transporte/alojamiento o proveedores de correo).
+   * **Relación:** Redirige la petición al adaptador correspondiente.
+
+**Adaptador de APIs de Terceros (Servicio de Integración Externa):**
+   * **Responsabilidad:** Transforma el formato interno de datos a la estructura específica requerida por cada API externa (aerolíneas, hoteles, transportes) y realiza la comunicación saliente.
+   * **Relación:** Se comunica mediante peticiones REST/JSON externas con los sistemas de terceros.
+
+**Adaptador de Correo Electrónico (Servicio de Ingesta de Mail):**
+   * **Responsabilidad:** Gestiona la conexión y sondeo con los servidores de correo (Gmail, Outlook) utilizando protocolos estándar (IMAP). En este caso uso IMAP porque ese protocolo me permite buscar, consultar y leer correos directamente en el servidor de mail
+   * **Relación:** Recibe las órdenes de escaneo/sincronización y procesa los correos de forma asíncrona, ya que se usa la comunicacion de cola de mensajes
 
 ## Paso 6:
+En este paso se modela como queda la caja de "Sistema Trotamundos" por dentro, donde se agrega todo lo que se explayo en el paso 5
+
 graph TD
-    classDef client fill:#e1f5fe,stroke:#0288d1,stroke-width:2px;
-    classDef gateway fill:#fff3e0,stroke:#f57c00,stroke-width:2px;
-    classDef core fill:#e8f5e9,stroke:#388e3c,stroke-width:2px;
-    classDef external fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px;
+    CLIENT["Cliente Web / Mobile"]
 
-    subgraph Clientes [" Clientes Externos "]
-        WEB["Usuario Web (Navegador)"]:::client
-        MOB["Usuario Mobile (App iOS / Android)"]:::client
+    subgraph TROTAMUNDOS ["SISTEMA TROTAMUNDOS"]
+        GW["API Gateway / Autenticador"]
+        CTRL["Controlador de Carga y Concurrencia"]
+        ROUTER["Enrutador de Servicios (Dispatcher)"]
+        ADAPT_3RD["Adaptador APIs Terceros"]
+        ADAPT_MAIL["Adaptador de Correo"]
     end
 
-    subgraph Trotamundos [" Sistema Trotamundos (Estructura Macro) "]
-        GW["1. API Gateway / Autenticador\n(Punto de entrada HTTPS/REST)"]:::gateway
-        CTRL["2. Controlador de Carga\n(Rate Limiter / Concurrencia)"]:::core
-        ROUTER["3. Enrutador de Servicios\n(Dispatcher / Router)"]:::core
-        ADAPT_3RD["4. Adaptador APIs Terceros\n(REST / JSON)"]:::core
-        ADAPT_MAIL["5. Adaptador de Correo\n(IMAP / OAuth2)"]:::core
-    end
+    EXT_APIS["APIs de Terceros<br/>(Aerolíneas, Hoteles, etc.)"]
+    EXT_MAIL["Servidores de Mail<br/>(Gmail, Outlook, etc.)"]
 
-    subgraph Externos [" Sistemas Externos "]
-        EXT_APIS["APIs de Proveedores\n(Aerolíneas, Hoteles, Transportes)"]:::external
-        MAIL_PROV["Servidores de Mail\n(Gmail, Outlook, etc.)"]:::external
-    end
-
-    WEB -->|"1. HTTP / REST (JSON)"| GW
-    MOB -->|"1. HTTP / REST (JSON)"| GW
-    GW -->|"2. HTTP / gRPC interno"| CTRL
-    CTRL -->|"3. HTTP / gRPC interno"| ROUTER
-    ROUTER -->|"4a. Peticiones de reservas/vuelos"| ADAPT_3RD
-    ROUTER -->|"4b. Órdenes de sincronización"| ADAPT_MAIL
-    ADAPT_3RD <-->|"5a. REST / JSON"| EXT_APIS
-    ADAPT_MAIL <-->|"5b. IMAP / OAuth2 (Asíncrono)"| MAIL_PROV
+    CLIENT -->|"1. HTTPS / REST (JSON)"| GW
+    GW -->|"2. HTTP/REST interno (Sincrónico)"| CTRL
+    CTRL -->|"3. HTTP/REST interno (Sincrónico)"| ROUTER
+    ROUTER -->|"4a. HTTP/REST interno"| ADAPT_3RD
+    ROUTER -->|"4b. Cola de Mensajes"| ADAPT_MAIL
+    ADAPT_3RD -->|"5a. HTTPS / REST (JSON)"| EXT_APIS
+    ADAPT_MAIL -->|"5b. IMAP / OAuth2"| EXT_MAIL
