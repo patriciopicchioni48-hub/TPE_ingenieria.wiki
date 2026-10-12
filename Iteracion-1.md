@@ -58,6 +58,7 @@ En este paso se estructuran los módulos principales que componen el sistema Tro
 ## Paso 6:
 En este paso se modela como queda la caja de "Sistema Trotamundos" por dentro, donde se agrega todo lo que se explayo en el paso 5
 
+```mermaid
 graph TD
     CLIENT["Cliente Web / Mobile"]
 
@@ -79,3 +80,4 @@ graph TD
     ROUTER -->|"4b. Cola de Mensajes"| ADAPT_MAIL
     ADAPT_3RD -->|"5a. HTTPS / REST (JSON)"| EXT_APIS
     ADAPT_MAIL -->|"5b. IMAP / OAuth2"| EXT_MAIL
+```
