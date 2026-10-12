@@ -29,3 +29,39 @@ Las tácticas que voy usar para satisfacer los QA van a ser las siguientes:
  **EL PING O MONITOREO DE ESTADO**, para ver el estado de los nodos antes que ocurra algún fallo.
 * Para el QA de **Interoperabilidad** se utilizará la tactica de:
  **API ESTANDAR**, que esta me permite comunicar correctamente con otras apis, como la de los aeropuertos o las de los gmail.
+
+## Paso 5: Intanciar los elementos de la arquitectura, asignar responsabilidades y definir como se relacionan esas instancias 
+
+## Paso 6:
+graph TD
+    classDef client fill:#e1f5fe,stroke:#0288d1,stroke-width:2px;
+    classDef gateway fill:#fff3e0,stroke:#f57c00,stroke-width:2px;
+    classDef core fill:#e8f5e9,stroke:#388e3c,stroke-width:2px;
+    classDef external fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px;
+
+    subgraph Clientes [" Clientes Externos "]
+        WEB["Usuario Web (Navegador)"]:::client
+        MOB["Usuario Mobile (App iOS / Android)"]:::client
+    end
+
+    subgraph Trotamundos [" Sistema Trotamundos (Estructura Macro) "]
+        GW["1. API Gateway / Autenticador\n(Punto de entrada HTTPS/REST)"]:::gateway
+        CTRL["2. Controlador de Carga\n(Rate Limiter / Concurrencia)"]:::core
+        ROUTER["3. Enrutador de Servicios\n(Dispatcher / Router)"]:::core
+        ADAPT_3RD["4. Adaptador APIs Terceros\n(REST / JSON)"]:::core
+        ADAPT_MAIL["5. Adaptador de Correo\n(IMAP / OAuth2)"]:::core
+    end
+
+    subgraph Externos [" Sistemas Externos "]
+        EXT_APIS["APIs de Proveedores\n(Aerolíneas, Hoteles, Transportes)"]:::external
+        MAIL_PROV["Servidores de Mail\n(Gmail, Outlook, etc.)"]:::external
+    end
+
+    WEB -->|"1. HTTP / REST (JSON)"| GW
+    MOB -->|"1. HTTP / REST (JSON)"| GW
+    GW -->|"2. HTTP / gRPC interno"| CTRL
+    CTRL -->|"3. HTTP / gRPC interno"| ROUTER
+    ROUTER -->|"4a. Peticiones de reservas/vuelos"| ADAPT_3RD
+    ROUTER -->|"4b. Órdenes de sincronización"| ADAPT_MAIL
+    ADAPT_3RD <-->|"5a. REST / JSON"| EXT_APIS
+    ADAPT_MAIL <-->|"5b. IMAP / OAuth2 (Asíncrono)"| MAIL_PROV
