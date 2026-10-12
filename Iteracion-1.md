@@ -30,7 +30,7 @@ Las tácticas que voy usar para satisfacer los QA van a ser las siguientes:
 * Para el QA de **Interoperabilidad** se utilizará la tactica de:
  **API ESTANDAR**, que esta me permite comunicar correctamente con otras apis, como la de los aeropuertos o las de los gmail.
 
-## Paso 5: Intanciar los elementos de la arquitectura, asignar responsabilidades y definir como se relacionan esas instancias 
+## Paso 5: Instanciar los elementos de la arquitectura, asignar responsabilidades y definir como se relacionan esas instancias 
 En este paso se estructuran los módulos principales que componen el sistema Trotamundos, asignando sus responsabilidades y definiendo los mecanismos de comunicación entre ellos.
 
 ### Componentes Instanciados y Responsabilidades
@@ -55,7 +55,7 @@ En este paso se estructuran los módulos principales que componen el sistema Tro
    * **Responsabilidad:** Gestiona la conexión y sondeo con los servidores de correo (Gmail, Outlook) utilizando protocolos estándar (IMAP). En este caso uso IMAP porque ese protocolo me permite buscar, consultar y leer correos directamente en el servidor de mail
    * **Relación:** Recibe las órdenes de escaneo/sincronización y procesa los correos de forma asíncrona, ya que se usa la comunicacion de cola de mensajes
 
-## Paso 6:
+## Paso 6: Armar el diagrama y adjuntar el ADRs en formato MADR
 En este paso se modela como queda la caja de "Sistema Trotamundos" por dentro, donde se agrega todo lo que se explayo en el paso 5
 
 ```mermaid
@@ -88,22 +88,31 @@ graph TD
 En esta iteracion se intenta resolver que estilo arquitectonico va a requerir nuestro sistema 
 
 ## Drivers de Decisión
-* **[QA1]:** [Escalabilidad: 15M de cuentas, 2M de usuarios activos/semana y picos marcados (días clave y disrupciones climáticas).]
-* **[QA2]:** [Disponibilidad: Operación 24/7 con máximo 5 minutos por mes de inactividad no planificada.
-* **[QA4]:** [Interoperabilidad: Integración fluida mediante APIs estándar con aerolíneas, hoteles, rentadoras, correo y redes sociales.]
+* **QA1:** Escalabilidad: 15M de cuentas, 2M de usuarios activos/semana y picos marcados (días clave y disrupciones climáticas).
+* **QA2:** Disponibilidad: Operación 24/7 con máximo 5 minutos por mes de inactividad no planificada.
+* **QA4:** Interoperabilidad: Integración fluida mediante APIs estándar con aerolíneas, hoteles, rentadoras, correo y redes sociales.
 
 ## Opciones Consideradas
-1. **[Monolito]:** [Es una arquitectura que tiene un solo bloque unificado donde se contruye toda la aplicacion y una base de datos centralizada. Ademas de eso obliga a escalar toda la estructura junta, lo cual se hace imposible ante picos de la demanda]
-2. **[Microservicios]:** [Es una arquitectura que te permite separar los servicios por modelos de negocio, accede mediante una api gateway desde los usuarios al sistema como enlace unico, lo cual lo hace mas seguro, porque todas las peticiones de los usuarios entran por la misma interfaz]
+1. **Monolito:** Es una arquitectura que tiene un solo bloque unificado donde se contruye toda la aplicacion y una base de datos centralizada. Ademas de eso obliga a escalar toda la estructura junta, lo cual se hace imposible ante picos de la demanda
+2. **Microservicios:** Es una arquitectura que te permite separar los servicios por modelos de negocio, accede mediante una api gateway desde los usuarios al sistema como enlace unico, lo cual lo hace mas seguro, porque todas las peticiones de los usuarios entran por la misma interfaz
 
 ## Decisión Tomada
-Opción elegida: **[Microservicios]**, porque [es un estilo arquitectonico en el cual te garantiza que muchos usuarios estan queriendo acceder al mismo tiempo, eso te permite mayor escalabilidad por modulos y tambien permite una mejor modificabilidad, por si en el futuro se necesitan agregar mas cosas ].
+Opción elegida: **Microservicios**, porque es un estilo arquitectonico en el cual te garantiza que muchos usuarios estan queriendo acceder al mismo tiempo, eso te permite mayor escalabilidad por modulos y tambien permite una mejor modificabilidad, por si en el futuro se necesitan agregar mas cosas .
 
 ### Consecuencias
 * **Impacto Positivo:**
-  * [El beneficio de haber elegido microservicios, es para poder satisfacer los QA de mas alta prioridad para este sistema]
-  * [Otros de los beneficios que tenemos con este estilo, es que cada microservicio tiene su propia base de datos]
+  * El beneficio de haber elegido microservicios, es para poder satisfacer los QA de mas alta prioridad para este sistema
+  * Otros de los beneficios que tenemos con este estilo, es que se atiende cada servicio por separado, si se cae el servicio de la api de gmail, el de la api de terceros queda funcionando igual
 * **Impacto Negativo / Trade-offs:**
-  * [El impacto negativo que tenemos al agregar este tipo de estilo, es que se ve perjudicado la performance]
-  * [Otros de los impactos negativos que tiene el estilo arquitectonico de microservicios es que tiene una complejidad operativa y de infraestructura muy grande]
+  * El impacto negativo que tenemos al agregar este tipo de estilo, es que se ve perjudicado la performance
+  * Otros de los impactos negativos que tiene el estilo arquitectonico de microservicios es que tiene una complejidad operativa y de infraestructura muy grande
+
+
+## Paso 7: Analizar el diseño y el cumplimientos de los driver seleccionados en esta iteración
+En este paso se analiza si verdaderamente, con todas las tacticas y estilos que aplicamos en esta iteracion, quedan cubiertos los driver que elegimos para esta iteracion
+
+* **QA1:** Escalabilidad --> Satisfecho, se soluciono al incorporar un estilo arquitectonido de microservicio y la tactica de procesamiento en paralelo.
+* **QA2:** Disponibilidad --> Satisfecho, se soluciono al incorporar la tactica de monitoreo de salud, el cual manda una señal a ver si todo esta bien y si se detecta que hay algo que no esta andando bien se informa
+* **QA4:** Interoperabilidad --> Satisfecho, se soluciono al incorporar la tactica de api estandar, donde este es el que se comunica con las api de terceros y las api de gmail
+
 
