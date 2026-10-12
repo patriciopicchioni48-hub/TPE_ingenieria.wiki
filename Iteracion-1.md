@@ -81,3 +81,29 @@ graph TD
     ADAPT_3RD -->|"HTTPS / REST (JSON)"| EXT_APIS
     ADAPT_MAIL -->|"IMAP / OAuth2"| EXT_MAIL
 ```
+
+# ADR-001: Estilo Arquitectonico del sistema: **MICROSERVICIO**
+
+## Contexto y Planteamiento del Problema
+En esta iteracion se intenta resolver que estilo arquitectonico va a requerir nuestro sistema 
+
+## Drivers de Decisión
+* **[QA1]:** [Escalabilidad: 15M de cuentas, 2M de usuarios activos/semana y picos marcados (días clave y disrupciones climáticas).]
+* **[QA2]:** [Disponibilidad: Operación 24/7 con máximo 5 minutos por mes de inactividad no planificada.
+* **[QA4]:** [Interoperabilidad: Integración fluida mediante APIs estándar con aerolíneas, hoteles, rentadoras, correo y redes sociales.]
+
+## Opciones Consideradas
+1. **[Monolito]:** [Es una arquitectura que tiene un solo bloque unificado donde se contruye toda la aplicacion y una base de datos centralizada. Ademas de eso obliga a escalar toda la estructura junta, lo cual se hace imposible ante picos de la demanda]
+2. **[Microservicios]:** [Es una arquitectura que te permite separar los servicios por modelos de negocio, accede mediante una api gateway desde los usuarios al sistema como enlace unico, lo cual lo hace mas seguro, porque todas las peticiones de los usuarios entran por la misma interfaz]
+
+## Decisión Tomada
+Opción elegida: **[Microservicios]**, porque [es un estilo arquitectonico en el cual te garantiza que muchos usuarios estan queriendo acceder al mismo tiempo, eso te permite mayor escalabilidad por modulos y tambien permite una mejor modificabilidad, por si en el futuro se necesitan agregar mas cosas ].
+
+### Consecuencias
+* **Impacto Positivo:**
+  * [El beneficio de haber elegido microservicios, es para poder satisfacer los QA de mas alta prioridad para este sistema]
+  * [Otros de los beneficios que tenemos con este estilo, es que cada microservicio tiene su propia base de datos]
+* **Impacto Negativo / Trade-offs:**
+  * [El impacto negativo que tenemos al agregar este tipo de estilo, es que se ve perjudicado la performance]
+  * [Otros de los impactos negativos que tiene el estilo arquitectonico de microservicios es que tiene una complejidad operativa y de infraestructura muy grande]
+
