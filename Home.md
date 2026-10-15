@@ -19,13 +19,13 @@ graph TD
     Trotamundos -->|APIs Estándar REST/JSON| TravelAPIs[APIs Terceros: Aerolíneas, Hoteles, Rentadoras, Trenes, Buses]
     Trotamundos -->|Polling IMAP / OAuth| EmailProviders[Proveedores de Correo: Gmail, Outlook, etc.]
 ```
-    %% Explicación de porque se uso eso para la comunicación
+
+
+    Explicación de porque se uso eso para la comunicación
     Comunicación User/Sistema --> Usamos http para el canal del envio y rest para el estilo arquitectonico, (Ej: vuelos/123)
     Comunicación Sistema/Api terceros --> Usamos REST para tener el estilo arquitectonico y json para el formato de mensaje
     Comunicación Sistema/Probedores de correo --> Elegimos Polling IMAP / OAuth para la comunicación de porque nos da compatibilidad universal     con cualquier proveedor de correo, respeta la restricción de privacidad y seguridad (CON2 / QA5) mediante autenticación autorizada con tokens OAuth, y nos permite controlar la carga de trabajo en segundo plano.
 
-
----
 
 
 #CHQUEAR CON LOS CHICOS DESPUES
@@ -53,42 +53,52 @@ graph TD
 | **14** | **RF2** | Funcional | Sondeo y escaneo automático de correo electrónico en busca de reservas. | Tarea pesada en segundo plano gestionada mediante colas de mensajes para que no se sature la vista del usuario. |
 | **15** | **RF3** | Funcional | Filtros y listas de remitentes seguros (*whitelists*) para el escaneo de correo. | Capa de validación previa al procesamiento de mensajes recibidos. |
 | **16** | **RF8** | Funcional | Recopilación de analítica de datos pesada para monetización. | Requiere separación de la base de datos transaccional (donde se guarda los datos de los usuarios) de la base analítica (donde el equipo de trabajo hace sus reportes). |
+```mermaid
+flowchart LR
+    %% Actores
+    Viajero((Viajero))
+    Admin((Administrador))
+    Externo((Servicios Externos\nPagos/Aerolíneas))
 
-@startuml
-left to right direction
-skinparam packageStyle rectangle
+    subgraph Sistema ["Sistema Trotamundos"]
+        direction TB
+        UC1([UC-1: Buscar destinos e itinerarios])
+        UC2([UC-2: Crear y personalizar itinerario])
+        UC3([UC-3: Ver historial de viajes])
+        
+        UC4([UC-4: Gestionar catálogo de destinos])
+        
+        UC5([UC-5: Reservar alojamiento y vuelos])
+        UC6([UC-6: Procesar pago])
+        UC7([UC-7: Cancelar/Modificar reserva])
+        
+        UC8([UC-8: Iniciar sesión])
+        UC9([UC-9: Gestionar usuarios])
+    end
 
-actor "Viajero" as viajero
-actor "Administrador" as admin
-actor "Servicios Externos\n(Pagos / Aerolíneas)" as externo
+    %% Relaciones
+    Viajero --> UC1
+    Viajero --> UC2
+    Viajero --> UC3
+    Viajero --> UC5
+    Viajero --> UC7
+    Viajero --> UC8
 
-rectangle "Sistema Trotamundos" {
-  (UC-1: Buscar destinos e itinerarios) as UC1 #LightYellow
-  (UC-2: Crear y personalizar itinerario) as UC2 #LightYellow
-  (UC-3: Ver historial de viajes) as UC3 #LightYellow
-  
-  (UC-4: Gestionar catálogo de destinos) as UC4 #LightGreen
-  
-  (UC-5: Reservar alojamiento y vuelos) as UC5 #LightBlue
-  (UC-6: Procesar pago) as UC6 #LightBlue
-  (UC-7: Cancelar/Modificar reserva) as UC7 #LightBlue
-  
-  (UC-8: Iniciar sesión) as UC8 #LightPink
-  (UC-9: Gestionar usuarios) as UC9 #LightPink
-}
+    Admin --> UC4
+    Admin --> UC8
+    Admin --> UC9
 
-viajero --> UC1
-viajero --> UC2
-viajero --> UC3
-viajero --> UC5
-viajero --> UC7
-viajero --> UC8
+    UC5 --> Externo
+    UC6 --> Externo
 
-admin --> UC4
-admin --> UC8
-admin --> UC9
+    %% Colores (Agrupados igual que en el libro)
+    classDef exploracion fill:#fdfd96,stroke:#333,stroke-width:1px,color:black;
+    classDef transaccion fill:#add8e6,stroke:#333,stroke-width:1px,color:black;
+    classDef admin fill:#90ee90,stroke:#333,stroke-width:1px,color:black;
+    classDef seg fill:#ffb6c1,stroke:#333,stroke-width:1px,color:black;
 
-UC5 --> externo
-UC6 --> externo
-
-@enduml
+    class UC1,UC2,UC3 exploracion;
+    class UC5,UC6,UC7 transaccion;
+    class UC4 admin;
+    class UC8,UC9 seg;
+```
