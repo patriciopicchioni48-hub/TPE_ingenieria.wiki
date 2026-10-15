@@ -53,3 +53,42 @@ graph TD
 | **14** | **RF2** | Funcional | Sondeo y escaneo automático de correo electrónico en busca de reservas. | Tarea pesada en segundo plano gestionada mediante colas de mensajes para que no se sature la vista del usuario. |
 | **15** | **RF3** | Funcional | Filtros y listas de remitentes seguros (*whitelists*) para el escaneo de correo. | Capa de validación previa al procesamiento de mensajes recibidos. |
 | **16** | **RF8** | Funcional | Recopilación de analítica de datos pesada para monetización. | Requiere separación de la base de datos transaccional (donde se guarda los datos de los usuarios) de la base analítica (donde el equipo de trabajo hace sus reportes). |
+
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Viajero" as viajero
+actor "Administrador" as admin
+actor "Servicios Externos\n(Pagos / Aerolíneas)" as externo
+
+rectangle "Sistema Trotamundos" {
+  (UC-1: Buscar destinos e itinerarios) as UC1 #LightYellow
+  (UC-2: Crear y personalizar itinerario) as UC2 #LightYellow
+  (UC-3: Ver historial de viajes) as UC3 #LightYellow
+  
+  (UC-4: Gestionar catálogo de destinos) as UC4 #LightGreen
+  
+  (UC-5: Reservar alojamiento y vuelos) as UC5 #LightBlue
+  (UC-6: Procesar pago) as UC6 #LightBlue
+  (UC-7: Cancelar/Modificar reserva) as UC7 #LightBlue
+  
+  (UC-8: Iniciar sesión) as UC8 #LightPink
+  (UC-9: Gestionar usuarios) as UC9 #LightPink
+}
+
+viajero --> UC1
+viajero --> UC2
+viajero --> UC3
+viajero --> UC5
+viajero --> UC7
+viajero --> UC8
+
+admin --> UC4
+admin --> UC8
+admin --> UC9
+
+UC5 --> externo
+UC6 --> externo
+
+@enduml
