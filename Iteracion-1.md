@@ -19,7 +19,7 @@ Como recién es la iteración 1, voy a diseñar **todo el sistema de trotamundos
 ## Paso 4: Seleccionar conceptos y diseños (Patrones y tácticas)
 En este paso, se selecciona que patron de diseño voy a utilizar para el sistema de trotamundos. 
 Como los QA que se seleccionaron son de escalabilidad, disponibilidad y interoperabilidad, se tiene que buscar algun estilo arquitectonico 
-que satisfaga esos atributos de calidad. El patron de diseño que vamos a utilizar para diseñar este sistema es **LA ARQUITECTURA DE MICROSERVICIOS**, ya que es ideal a la hora de tener ese pico de usuarios, lo cual garantiza una buena escalabilidad. Con esta arquitectura le damos prioridad a la escalabilidad e modificabilidad, pero se deja en segundo plano la performance, ya que usar microservicios tiene su costo de performance, pero con el sistema que estamos desarrollando, se busca que este disponible y no se caiga cuando haya picos de usuarios.
+que satisfaga esos atributos de calidad. El patron de diseño que vamos a utilizar para diseñar este sistema es **LA ARQUITECTURA DE CLIENTE SERVIDOR**, ya que es ideal a la hora de tener ese pico de usuarios, lo cual garantiza una buena escalabilidad. Con esta arquitectura le damos prioridad a la escalabilidad e modificabilidad, pero se deja en segundo plano la performance, ya que usar microservicios tiene su costo de performance, pero con el sistema que estamos desarrollando, se busca que este disponible y no se caiga cuando haya picos de usuarios.
 
 Las tácticas que voy usar para satisfacer los QA van a ser las siguientes: 
 
