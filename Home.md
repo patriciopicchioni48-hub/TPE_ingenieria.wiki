@@ -53,52 +53,5 @@ graph TD
 | **14** | **RF2** | Funcional | Sondeo y escaneo automático de correo electrónico en busca de reservas. | Tarea pesada en segundo plano gestionada mediante colas de mensajes para que no se sature la vista del usuario. |
 | **15** | **RF3** | Funcional | Filtros y listas de remitentes seguros (*whitelists*) para el escaneo de correo. | Capa de validación previa al procesamiento de mensajes recibidos. |
 | **16** | **RF8** | Funcional | Recopilación de analítica de datos pesada para monetización. | Requiere separación de la base de datos transaccional (donde se guarda los datos de los usuarios) de la base analítica (donde el equipo de trabajo hace sus reportes). |
-```mermaid
-flowchart LR
-    %% Actores
-    Viajero((Viajero))
-    Admin((Administrador))
-    Externo((Servicios Externos\nPagos/Aerolíneas))
 
-    subgraph Sistema ["Sistema Trotamundos"]
-        direction TB
-        UC1([UC-1: Buscar destinos e itinerarios])
-        UC2([UC-2: Crear y personalizar itinerario])
-        UC3([UC-3: Ver historial de viajes])
-        
-        UC4([UC-4: Gestionar catálogo de destinos])
-        
-        UC5([UC-5: Reservar alojamiento y vuelos])
-        UC6([UC-6: Procesar pago])
-        UC7([UC-7: Cancelar/Modificar reserva])
-        
-        UC8([UC-8: Iniciar sesión])
-        UC9([UC-9: Gestionar usuarios])
-    end
-
-    %% Relaciones
-    Viajero --> UC1
-    Viajero --> UC2
-    Viajero --> UC3
-    Viajero --> UC5
-    Viajero --> UC7
-    Viajero --> UC8
-
-    Admin --> UC4
-    Admin --> UC8
-    Admin --> UC9
-
-    UC5 --> Externo
-    UC6 --> Externo
-
-    %% Colores (Agrupados igual que en el libro)
-    classDef exploracion fill:#fdfd96,stroke:#333,stroke-width:1px,color:black;
-    classDef transaccion fill:#add8e6,stroke:#333,stroke-width:1px,color:black;
-    classDef admin fill:#90ee90,stroke:#333,stroke-width:1px,color:black;
-    classDef seg fill:#ffb6c1,stroke:#333,stroke-width:1px,color:black;
-
-    class UC1,UC2,UC3 exploracion;
-    class UC5,UC6,UC7 transaccion;
-    class UC4 admin;
-    class UC8,UC9 seg;
-```
+<img width="390" height="498" alt="image" src="https://github.com/user-attachments/assets/f5817fc4-2cb7-43ab-b777-5c1040d7f1d9" />
