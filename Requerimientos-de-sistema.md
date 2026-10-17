@@ -1,6 +1,6 @@
-#Sistema Trotamundos - Documentación de Arquitectura
+# Sistema Trotamundos - Documentación de Arquitectura
 
-##Objetivo del sistema
+## Objetivo del sistema
 
 Trotamundos es una plataforma de gestión de viajes que permite a los usuarios centralizar y consultar sus reservas de hoteles, vuelos, automóviles, trenes y autobuses, organizadas por viaje, desde una interfaz web o un dispositivo móvil.
 
@@ -10,7 +10,7 @@ Además, la plataforma debe permitir compartir itinerarios de manera controlada,
 
 La arquitectura deberá contemplar los requisitos funcionales y los atributos de calidad establecidos en la especificación, así como la escala prevista de la plataforma y la posibilidad de incorporar nuevas funcionalidades en el futuro.
 
-##Alcance y contexto del sistema
+## Alcance y contexto del sistema
 
 El sistema bajo diseño es Trotamundos, una plataforma de gestión centralizada de viajes accesible desde aplicaciones web y dispositivos móviles.
 
@@ -23,7 +23,7 @@ El diagrama de contexto establece estos límites y permite identificar las princ
 
 <img width="2606" height="994" alt="mermaid-diagram" src="https://github.com/user-attachments/assets/e292ffa3-3f2f-4d9e-942b-49cf2071d881" />
 
-##Diagrama de casos de uso 
+## Diagrama de casos de uso 
 
 <img width="211" height="456" alt="imagen" src="https://github.com/user-attachments/assets/8777483b-d898-47b6-86bf-a6acbccfbdf5" />
 
@@ -43,7 +43,7 @@ El diagrama de contexto establece estos límites y permite identificar las princ
 | **CU-14** | Solicitar asistencia a la agencia | Ante problemas o disrupciones climáticas, el cliente utiliza el sistema para contactar a su agencia de viajes preferida. El sistema actúa como facilitador integrado para lograr una resolución rápida. |
 | **CU-15** | Procesar analíticas de viajes | El equipo de datos lanza consultas analíticas pesadas contra la base de datos del sistema. Se recopila y procesa información histórica sobre tendencias, destinos populares y cancelaciones para su posterior monetización. |
 
-##Escenarios de atributo de calidad
+## Escenarios de atributo de calidad
 
 Para cada escenario, también identificamos el caso de uso al que está asociado."
 
