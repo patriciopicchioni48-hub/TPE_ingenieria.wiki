@@ -61,4 +61,14 @@ Para cada escenario, también identificamos el caso de uso al que está asociado
 | **QA-07.1** | Usability & Internationalization | **Fuente:** usuario que accede desde otro país o región.<br>**Estímulo:** utiliza Trotamundos en un mercado internacional.<br>**Entorno:** funcionamiento normal en una región distinta.<br>**Artefacto:** interfaz y componentes de adaptación regional.<br>**Respuesta:** la aplicación ofrece una interfaz adecuada para su utilización en ese contexto.<br>**Medida:** la aplicación debe estar preparada para operar en mercados internacionales. | CU-01, CU-03 |
 | **QA-07.2** | Usability & Internationalization | **Fuente:** usuario de la aplicación móvil.<br>**Estímulo:** necesita utilizar una funcionalidad que requiere información de ubicación.<br>**Entorno:** funcionamiento normal con un dispositivo móvil compatible.<br>**Artefacto:** aplicación móvil y componentes que utilizan capacidades nativas del dispositivo.<br>**Respuesta:** la aplicación utiliza el GPS cuando la funcionalidad lo requiere y cuenta con autorización para hacerlo.<br>**Medida:** la aplicación móvil debe poder aprovechar las capacidades nativas de ubicación del dispositivo. | CU-01 |
 
+## Requerimientos funcional
 
+| ID | Funcionalidad (RF) | Descripción |
+| :--- | :--- | :--- |
+| **RF-01** | Procesamiento de correo | El sistema debe revisar periódicamente los correos electrónicos de los usuarios para detectar mensajes relacionados con viajes y agregar automáticamente las reservas identificadas a sus itinerarios. |
+| **RF-02** | Filtros y Whitelists | El sistema debe permitir gestionar filtros y listas de remitentes permitidos para controlar qué correos electrónicos se procesan en busca de reservas. |
+| **RF-03** | Integración con terceros | El sistema debe integrarse con sistemas externos de transporte, como aerolíneas, hoteles y empresas de alquiler de vehículos, mediante APIs estándar para obtener información de reservas, actualizaciones y cancelaciones. |
+| **RF-04** | Gestión manual de reservas | El sistema debe permitir a los usuarios agregar, actualizar y eliminar manualmente las reservas desde el panel de Trotamundos. |
+| **RF-05** | Ciclo de vida del viaje | El sistema debe organizar las reservas y los elementos del panel por viaje y retirar automáticamente de la vista principal los viajes que hayan finalizado, mediante su archivo o eliminación según corresponda. |
+| **RF-06** | Resolución de problemas | El sistema debe integrarse con la agencia de viajes preferida del usuario para facilitar la resolución de problemas relacionados con sus viajes. |
+| **RF-07** | Analítica de datos | El sistema debe recopilar información sobre tendencias de viaje, destinos y cancelaciones para que el equipo de datos pueda realizar análisis y aprovechar esa información, incluyendo consultas analíticas de alta carga. |
