@@ -72,3 +72,11 @@ Para cada escenario, también identificamos el caso de uso al que está asociado
 | **RF-05** | Ciclo de vida del viaje | El sistema debe organizar las reservas y los elementos del panel por viaje y retirar automáticamente de la vista principal los viajes que hayan finalizado, mediante su archivo o eliminación según corresponda. |
 | **RF-06** | Resolución de problemas | El sistema debe integrarse con la agencia de viajes preferida del usuario para facilitar la resolución de problemas relacionados con sus viajes. |
 | **RF-07** | Analítica de datos | El sistema debe recopilar información sobre tendencias de viaje, destinos y cancelaciones para que el equipo de datos pueda realizar análisis y aprovechar esa información, incluyendo consultas analíticas de alta carga. |
+
+## Architectural Concerns
+Dado que se trata de un desarrollo desde cero (greenfield), inicialmente solo se identifican unas pocas preocupaciones arquitectónicas generales, como se muestra en la siguiente tabla.
+| ID | Preocupación Arquitectónica (Concern) |
+| :--- | :--- |
+| **CRN-01** | Establecer la estructura general inicial del sistema. |
+| **CRN-02** | Asignar y dividir el trabajo entre los miembros del equipo de desarrollo. |
+
