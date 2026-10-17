@@ -1,15 +1,7 @@
-# Objetivo de la iteración 1 
 
 
-
-
-
-En este apartado de la wiki, desarrollaremos la primera iteración, en la cuál se basa en **desarrollar el motor del sistema**, donde se realizaran y detallaran los aspectos más importantes de la arquitectura del software a resolver, y a medida que se vaya avanzando con las iteraciones, se va a ir refinando los componentes, pero en esta primera iteración, solo vamos a resolver los driver de más alta prioridad.
-
-# Pasos de Attribute-Driven Design (ADD)
-
-## Paso 1: Definir el objetivo de la iteracion
-Lo que se va a diseñar en esta iteración es el **Sistema completo de trotamundo.**
+EN ESTE CASO, NUESTRO ESTILO ARQUITECTINICOS ES MONOLITO POR CAPAS, CON OTRAS ALTERNATIVAS QUE ME LAS PASA POR DS 
+se pueden utilizar alternativas arquitectónicas más tradicionales o intermedias dependiendo de las necesidades del sistema:Arquitectura Monolítica Modular (o Monolito por Capas): Consiste en estructurar la aplicación en un único despliegue ejecutable, pero dividida internamente en módulos o capas bien definidas (por ejemplo, siguiendo el patrón de Capas / Layers). Es ideal para equipos más pequeños o etapas iniciales donde la sobrecarga operativa de los microservicios no está justificada.   Arquitectura de N-Capas (N-Tier / Deployment Patterns): Como se vio en los casos de estudio del libro (por ejemplo, el sistema de banca o FCAPS), se puede utilizar un despliegue estructurado en tres niveles físicos o lógicos (Presentación, Lógica/Servidor de Aplicaciones y Base de Datos). Esto centraliza la lógica de negocio sin la dispersión de los microservicios, facilitando la consistencia transaccional (ACID) y reduciendo la latencia de red interna.   Miniservicios o Arquitectura Orientada a Servicios (SOA) Ligera: Un punto medio donde el sistema se divide en pocos servicios grandes y cohesivos (por ejemplo, separar únicamente el módulo de análisis de datos o el chatbot), manteniendo el resto en un núcleo más unificado.
 
 ## Paso 2: Seleccionar los driver a diseñar 
 En este paso se seleccionan los driver que se abordan en esta iteración, como es la primera iteración, se seleccionan los driver que tiene mas prioridad, en este caso, los driver que mas prioridad tiene y que vamos a abordar en esta iteración son: 
