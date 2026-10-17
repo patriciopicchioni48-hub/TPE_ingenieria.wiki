@@ -27,7 +27,7 @@ El diagrama de contexto establece estos límites y permite identificar las princ
 
 <img width="211" height="456" alt="imagen" src="https://github.com/user-attachments/assets/8777483b-d898-47b6-86bf-a6acbccfbdf5" />
 
-##Descripción de casos de uso 
+## Descripción de casos de uso 
 | ID | Caso de uso | Descripción |
 | :--- | :--- | :--- |
 | **CU-01** | Consultar itinerarios | El cliente accede al panel de gestión de viajes en línea, ya sea a través de la web o su dispositivo móvil, para visualizar todas sus reservas existentes. El sistema presenta esta información agrupada por viaje en una interfaz simple,. |
@@ -45,7 +45,7 @@ El diagrama de contexto establece estos límites y permite identificar las princ
 
 ## Escenarios de atributo de calidad
 
-Para cada escenario, también identificamos el caso de uso al que está asociado."
+Para cada escenario, también identificamos el caso de uso al que está asociado.
 
 | ID | Quality Attribute | Attribute Scenario (6 pasos) | Associated Use Case |
 | :--- | :--- | :--- | :--- |
