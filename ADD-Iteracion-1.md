@@ -118,7 +118,6 @@ En esta etapa se identifican los módulos de la arquitectura, se asignan sus res
 | **Analítica de datos** | Recopilar y procesar datos para generar estadísticas y tendencias, trabajando sobre una copia de datos actualizada periódicamente. | *Gestión de reservas*, *Gestión de viajes* y *Planificador de tareas*. |
 | **Planificador de tareas** | Programar e iniciar periódicamente la revisión de correos, las consultas a proveedores externos y la recopilación analítica. | *Procesamiento de correo*, *Integración con terceros* y *Analítica de datos*. |
 
-### Otras consideraciones
 
 ## Paso 6: Dibujar las vistas arquitectonicas y registrar las decisiones arquitectonicas
 
