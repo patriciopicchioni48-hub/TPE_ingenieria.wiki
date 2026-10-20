@@ -129,35 +129,22 @@ En este paso se tiene que hacer un diagrama de la arquitectura. Para esta iterac
 
 ## Paso 7: Analizar el diseño y el cumplimientos de los driver seleccionados en esta iteración
 
-En esta etapa se revisan las decisiones tomadas durante la primera iteración del proceso ADD, con el objetivo de evaluar si la arquitectura propuesta responde a los principales drivers arquitectónicos identificados: rendimiento y latencia (QA-01), escalabilidad (QA-03) e interoperabilidad (QA-04).
-
-## Evaluación de las decisiones arquitectónicas
-
-**QA-01: Rendimiento y latencia**
-
-La separación del módulo de Analítica de datos respecto de los módulos operacionales permite realizar consultas analíticas pesadas sobre una copia de los datos, reduciendo la competencia por los recursos utilizados en la gestión cotidiana de las reservas. Además, la posibilidad de distribuir las solicitudes entre varias instancias de la aplicación puede contribuir a mejorar los tiempos de respuesta. Sin embargo, será necesario verificar que las respuestas web se mantengan dentro de los 800 ms, que el First Contentful Paint de la aplicación móvil sea inferior a 1,4 segundos y que las actualizaciones de reservas estén disponibles en un máximo de cinco minutos.
-
-**QA-03: Escalabilidad**
-
-La elección de un monolito modular permite mantener las responsabilidades separadas dentro de una misma aplicación desplegable. La propuesta de ejecutar varias instancias detrás de un balanceador de carga permite distribuir las solicitudes y aumentar la capacidad de procesamiento ante picos de demanda. No obstante, la base de datos compartida puede convertirse en un cuello de botella. También será necesario coordinar los procesos periódicos para evitar ejecuciones duplicadas cuando existan varias instancias.
-
-**QA-04: Interoperabilidad**
-
-La incorporación de un módulo específico de Integración con terceros centraliza la comunicación con proveedores de transporte, hoteles, aerolíneas, servicios de correo y agencias de viajes. El uso de APIs estandarizadas facilita la incorporación y modificación de integraciones sin distribuir esta responsabilidad entre todos los módulos. En las siguientes iteraciones será necesario definir los contratos de comunicación, los formatos de intercambio y el tratamiento de errores provenientes de los servicios externos.
-
-## Revisión de la descomposición modular
-
-La separación de responsabilidades entre Procesamiento de correo, Gestión de reservas, Gestión de viajes, Integración con terceros, Analítica de datos y Planificador de tareas permite organizar las funcionalidades del sistema y establecer límites claros entre sus responsabilidades.
-
-Esta organización constituye una base adecuada para continuar el diseño. Sin embargo, deberán revisarse las dependencias entre módulos y definirse progresivamente sus interfaces, especialmente para evitar acoplamientos innecesarios y garantizar la consistencia de la información.
-
-## Conclusión
-
-La arquitectura propuesta constituye una primera estructura viable para Trotamundos, ya que contempla los principales requisitos de rendimiento, escalabilidad e interoperabilidad. La elección de un monolito modular busca equilibrar la separación de responsabilidades con la reducción de la complejidad operativa y de las comunicaciones de red entre componentes.
-
-La revisión también permite identificar aspectos que requieren mayor definición: el rendimiento de la base de datos, la coordinación de tareas periódicas, el cumplimiento de los tiempos de actualización y los contratos con los servicios externos. Estos puntos serán considerados en las siguientes iteraciones del proceso ADD.
-
-Esta evaluación es preliminar: el cumplimiento efectivo de los atributos de calidad deberá verificarse mediante análisis y evaluaciones posteriores.
+| Driver / ID | Decisiones de Diseño Tomadas durante la Iteración | Estado |
+| :--- | :--- | :--- |
+| **QA-03 — Escalabilidad** | Se eligió un monolito modular y se contempló desplegar varias instancias detrás de un balanceador de carga. Sin embargo, todavía no se definió cómo garantizar los objetivos de carga previstos ni cómo evitar la ejecución duplicada de tareas programadas. | Parcialmente abordado |
+| **QA-04 — Interoperabilidad** | Se definió un módulo específico de Integración con terceros para centralizar la comunicación con proveedores de viajes, servicios de correo y agencias. Falta detallar las interfaces y los mecanismos de adaptación para cada integración. | Parcialmente abordado |
+| **QA-01 — Rendimiento y latencia** | Se decidió separar Analítica de datos de los módulos operativos y utilizar una copia de datos actualizada periódicamente para reducir la interferencia de las consultas pesadas. Todavía faltan decisiones específicas para garantizar los tiempos de respuesta requeridos. | Parcialmente abordado |
+| **QA-05 — Seguridad y privacidad** | Se asignaron responsabilidades relacionadas con los permisos de acceso al correo y de compartición de itinerarios. No se definieron todavía mecanismos concretos de autenticación, autorización y protección de datos. | Parcialmente abordado |
+| **QA-02 — Disponibilidad** | No se definieron mecanismos específicos de redundancia, recuperación ante fallos ni tolerancia a fallos que permitan cumplir el objetivo de disponibilidad establecido. | No abordado |
+| **QA-06 — Evolucionabilidad y mantenibilidad** | Se separaron las responsabilidades en módulos y se centralizaron las integraciones externas. Esto facilita la organización y los cambios futuros, aunque todavía falta precisar las interfaces y las reglas de dependencia entre módulos. | Parcialmente abordado |
+| **RF-01 — Procesamiento de correo** | Se definió un módulo responsable de detectar correos relacionados con viajes, extraer información, gestionar filtros y listas de remitentes permitidos, y colaborar con Gestión de reservas. | Parcialmente abordado |
+| **RF-03 — Integración con terceros** | Se asignó a Integración con terceros la comunicación con proveedores, la consulta de actualizaciones y la gestión de cancelaciones. Todavía falta especificar cómo se implementa cada integración. | Parcialmente abordado |
+| **RF-07 — Analítica de datos** | Se definió un módulo de Analítica de datos que trabaja sobre una copia de los datos operativos actualizada periódicamente, con el objetivo de reducir la interferencia de las consultas pesadas. | Parcialmente abordado |
+| **RF-05 — Ciclo de vida del viaje** | Se definió Gestión de viajes como un módulo separado de Gestión de reservas, responsable de agrupar reservas en itinerarios y gestionar el archivado de viajes finalizados. | Parcialmente abordado |
+| **QA-07 — Usabilidad e internacionalización** | Se contemplaron clientes web y móvil como puntos de acceso a la plataforma, pero no se definieron decisiones específicas sobre accesibilidad, idiomas o adaptación a distintos mercados. | No abordado |
+| **RF-06 — Resolución de problemas** | Se asignó a Integración con terceros la gestión de la agencia preferida y la comunicación con ella para canalizar solicitudes de asistencia. Falta definir el flujo completo de resolución de problemas. | No abordado |
+| **RF-04 — Gestión manual de reservas** | Se asignó a Gestión de reservas la responsabilidad de registrar, consultar, modificar y eliminar reservas, incluyendo las cargadas manualmente. Falta detallar las interfaces y los flujos de estas operaciones. | Parcialmente abordado |
+| **RF-02 — Filtros y whitelists** | Se asignó al módulo de Procesamiento de correo la administración de filtros y listas de remitentes permitidos por usuario. Falta detallar las reglas de configuración y aplicación de estos filtros. | Parcialmente abordado |
 
 
 
