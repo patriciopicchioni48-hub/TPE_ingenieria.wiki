@@ -129,6 +129,36 @@ En este paso se tiene que hacer un diagrama de la arquitectura. Para esta iterac
 
 ## Paso 7: Analizar el diseño y el cumplimientos de los driver seleccionados en esta iteración
 
+En esta etapa se revisan las decisiones tomadas durante la primera iteración del proceso ADD, con el objetivo de evaluar si la arquitectura propuesta responde a los principales drivers arquitectónicos identificados: rendimiento y latencia (QA-01), escalabilidad (QA-03) e interoperabilidad (QA-04).
+
+## Evaluación de las decisiones arquitectónicas
+
+**QA-01: Rendimiento y latencia**
+
+La separación del módulo de Analítica de datos respecto de los módulos operacionales permite realizar consultas analíticas pesadas sobre una copia de los datos, reduciendo la competencia por los recursos utilizados en la gestión cotidiana de las reservas. Además, la posibilidad de distribuir las solicitudes entre varias instancias de la aplicación puede contribuir a mejorar los tiempos de respuesta. Sin embargo, será necesario verificar que las respuestas web se mantengan dentro de los 800 ms, que el First Contentful Paint de la aplicación móvil sea inferior a 1,4 segundos y que las actualizaciones de reservas estén disponibles en un máximo de cinco minutos.
+
+**QA-03: Escalabilidad**
+
+La elección de un monolito modular permite mantener las responsabilidades separadas dentro de una misma aplicación desplegable. La propuesta de ejecutar varias instancias detrás de un balanceador de carga permite distribuir las solicitudes y aumentar la capacidad de procesamiento ante picos de demanda. No obstante, la base de datos compartida puede convertirse en un cuello de botella. También será necesario coordinar los procesos periódicos para evitar ejecuciones duplicadas cuando existan varias instancias.
+
+**QA-04: Interoperabilidad**
+
+La incorporación de un módulo específico de Integración con terceros centraliza la comunicación con proveedores de transporte, hoteles, aerolíneas, servicios de correo y agencias de viajes. El uso de APIs estandarizadas facilita la incorporación y modificación de integraciones sin distribuir esta responsabilidad entre todos los módulos. En las siguientes iteraciones será necesario definir los contratos de comunicación, los formatos de intercambio y el tratamiento de errores provenientes de los servicios externos.
+
+## Revisión de la descomposición modular
+
+La separación de responsabilidades entre Procesamiento de correo, Gestión de reservas, Gestión de viajes, Integración con terceros, Analítica de datos y Planificador de tareas permite organizar las funcionalidades del sistema y establecer límites claros entre sus responsabilidades.
+
+Esta organización constituye una base adecuada para continuar el diseño. Sin embargo, deberán revisarse las dependencias entre módulos y definirse progresivamente sus interfaces, especialmente para evitar acoplamientos innecesarios y garantizar la consistencia de la información.
+
+## Conclusión
+
+La arquitectura propuesta constituye una primera estructura viable para Trotamundos, ya que contempla los principales requisitos de rendimiento, escalabilidad e interoperabilidad. La elección de un monolito modular busca equilibrar la separación de responsabilidades con la reducción de la complejidad operativa y de las comunicaciones de red entre componentes.
+
+La revisión también permite identificar aspectos que requieren mayor definición: el rendimiento de la base de datos, la coordinación de tareas periódicas, el cumplimiento de los tiempos de actualización y los contratos con los servicios externos. Estos puntos serán considerados en las siguientes iteraciones del proceso ADD.
+
+Esta evaluación es preliminar: el cumplimiento efectivo de los atributos de calidad deberá verificarse mediante análisis y evaluaciones posteriores.
+
 
 
 
