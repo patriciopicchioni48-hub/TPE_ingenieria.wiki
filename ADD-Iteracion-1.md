@@ -93,7 +93,7 @@ Por lo tanto, la elección del monolito modular queda condicionada a que el dise
 
 ## Paso 5: Instanciar los elementos de la arquitectura, asignar responsabilidades y definir como se relacionan esas instancias 
 
-En esta etapa se identifican los módulos de la arquitectura, se asignan sus responsabilidades principales y se establecen sus interacciones a nivel general. *Debido a que se trata de la primera iteración, las interfaces no se definen todavía en detalle, porque es muy una etapa muy temprana para decidir eso*
+En esta etapa se identifican los módulos de la arquitectura, se asignan sus responsabilidades principales y se establecen sus interacciones a nivel general. *Debido a que se trata de la primera iteración, las interfaces no se definen todavía en detalle, porque es muy temprana la etapa para decidir eso*
 
 #### Tabla de Decisiones de Diseño
 
