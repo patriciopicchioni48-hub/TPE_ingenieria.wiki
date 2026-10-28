@@ -76,3 +76,283 @@ Se decide aislar completamente el procesamiento analítico creando un módulo in
 ### Aspectos Negativos y Compromisos / Tradeoffs (Contras)
 * **Consistencia Eventual:** La información analítica no reflejará los cambios transaccionales de manera instantánea, sino con un pequeño desfase temporal dependiendo de la frecuencia de actualización de la copia.
 * Requiere almacenamiento adicional para alojar la réplica o réplicas de datos.
+> Una decisión por ADR. Numeración continua desde ADR-03. Estado inicial: *propuesto*; pasa a *aceptado* cuando el equipo lo revisa.
+
+## ADR-04: Estructura cliente-servidor: backend en capas y clientes web (SPA) y móvil
+
+* Estado: propuesto
+* Decisores: equipo Trotamundos (completar nombres)
+* Fecha: 2026-10-28
+
+### Contexto y planteamiento del problema
+
+La Iteración 1 fijó el monolito modular y sus seis módulos, pero no definió la estructura interna del backend ni cómo lo consumen los clientes. Trotamundos tiene dos clientes (web y móvil) y el móvil debe aprovechar capacidades nativas como GPS (QA-07.2) y mostrar contenido en menos de 1,4 s (QA-01.3).
+
+### Factores de decisión
+
+* QA-01.3 y QA-03: no cargar al servidor con la generación de vistas.
+* QA-04 y QA-06: una API reutilizable por varios clientes.
+* QA-07.2: capacidades nativas en móvil.
+* Alcance del trabajo: el prototipo debe ser abordable por el equipo.
+
+### Opciones consideradas
+
+* A. Aplicación web renderizada en servidor (web y móvil responsive)
+* B. Backend con API en capas, SPA web y aplicación móvil
+* C. Backend con API en capas y una única PWA
+
+### Resultado de la decisión
+
+Opción elegida: **B**, porque la API única sirve a ambos clientes, el servidor no renderiza vistas y el móvil puede mostrar contenido desde un almacén local. El backend se estructura en tres capas (Servicios, Lógica de negocio, Datos) con elementos transversales. **El prototipo implementa solo el cliente web.**
+
+### Consecuencias
+
+* Bueno, porque los clientes quedan desacoplados del backend por una API.
+* Bueno, porque el servidor escala sirviendo datos y no vistas.
+* Malo, porque hay que mantener dos clientes con la misma API.
+* Malo, porque la SPA depende de JavaScript en el navegador y requiere cuidar el rendimiento de la primera carga.
+
+### Confirmación
+
+El prototipo expone la API (`specs/api/openapi.yaml`) y el cliente web la consume. Una prueba de arquitectura verifica que el cliente no accede a otra cosa que la API.
+
+### Pros y contras de las opciones
+
+**A. Aplicación web renderizada en servidor**
+* Bueno, porque hay un único cliente y es simple de construir.
+* Malo, porque cada vista exige ida y vuelta al servidor y más cómputo por solicitud.
+* Malo, porque limita el uso de capacidades nativas del móvil.
+* Efecto en la decisión: compromete QA-01.3, QA-03 y QA-07.2, que son drivers prioritarios, a cambio de un menor costo. Se descarta.
+
+**B. Backend con API en capas + SPA + móvil**
+* Bueno, porque es la que mejor promueve QA-01.3, QA-03, QA-06 y QA-07.2.
+* Malo, porque tiene mayor costo de construcción.
+* Efecto en la decisión: es la que mejor sirve a los drivers prioritarios y su costo se acota implementando solo el cliente web en el prototipo. Se elige.
+
+**C. Backend con API en capas + PWA**
+* Bueno, porque es un único cliente.
+* Malo, porque el soporte de notificaciones y capacidades nativas es desigual entre plataformas.
+* Efecto en la decisión: cumple QA-01.3 pero debilita QA-07.2, que la especificación pide de forma explícita (GPS). Se descarta, aunque queda como alternativa de bajo costo si el alcance lo exige.
+
+### Más información
+
+Estilo cliente-servidor y patrón *Layers*. Si las experiencias web y móvil divergen, la evolución natural es un *Backend for Frontend* por cliente. Relacionado con ADR-01. Drivers: CU-01, QA-01.3, QA-03, QA-06, QA-07.2.
+
+---
+
+## ADR-05: Módulos por capacidad de negocio y dos módulos nuevos (Usuarios y Acceso, Notificaciones)
+
+* Estado: propuesto
+* Decisores: equipo Trotamundos (completar nombres)
+* Fecha: 2026-10-28
+
+### Contexto y planteamiento del problema
+
+Para repartir el trabajo (CRN-02) hay que identificar los módulos que soportan todos los casos de uso. La Iteración 1 definió seis módulos, pero algunos casos de uso no tienen un módulo dueño: la gestión de cuentas, la vinculación del correo y los permisos de itinerarios compartidos, y las alertas al usuario (CU-10).
+
+### Factores de decisión
+
+* Cada función debe pertenecer a un único módulo.
+* Evitar que el modelo de dominio emerja de forma ad hoc.
+* Poder asignar módulos a integrantes sin solapamientos (CRN-02).
+
+### Opciones consideradas
+
+* Mantener los seis módulos y repartir esas funciones entre ellos
+* Mapear los casos de uso a módulos por capacidad de negocio y agregar los que falten
+
+### Resultado de la decisión
+
+Opción elegida: **"Mapear los casos de uso a módulos por capacidad de negocio y agregar los módulos faltantes"**. Se incorporan **Usuarios y Acceso** y **Notificaciones**. Se parte de un modelo de dominio inicial (Vista 1 de la Iteración 2).
+
+### Consecuencias
+
+* Bueno, porque todo caso de uso tiene módulo y responsable.
+* Bueno, porque Usuarios y Acceso prepara el diseño de seguridad (QA-05).
+* Malo, porque cambia el conjunto de módulos de la Iteración 1 y hay que actualizar sus vistas y la asignación.
+* Malo, porque los dos módulos nuevos agregan trabajo al alcance del prototipo.
+
+### Confirmación
+
+Cada caso de uso del documento de requerimientos aparece en la tabla de mapeo con exactamente un módulo dueño.
+
+### Pros y contras de las opciones
+
+**Mantener seis módulos**
+* Bueno, porque no cambia lo ya acordado.
+* Malo, porque cargaría identidad y alertas sobre módulos que no están pensados para ello (Gestión de viajes, Integración).
+
+**Mapear y agregar módulos**
+* Bueno, porque asegura la cobertura funcional y la cohesión.
+* Malo, porque implica retoques en la Iteración 1.
+
+### Más información
+
+Táctica *Increase cohesion* (redistribuir responsabilidades entre módulos). Relacionado con ADR-02. Drivers: CRN-02, QA-05.
+
+---
+
+## ADR-06: Interfaz explícita por módulo (fachada) y regla de dependencias
+
+* Estado: propuesto
+* Decisores: equipo Trotamundos (completar nombres)
+* Fecha: 2026-10-28
+
+### Contexto y planteamiento del problema
+
+En un monolito modular nada impide que un módulo llame a las clases internas de otro. Sin una regla, los módulos terminan acoplados por sus detalles y se pierden las ventajas de la modularidad (QA-06). También hace falta que cada módulo se pueda probar de forma aislada (CRN-03).
+
+### Factores de decisión
+
+* QA-06: modificar un módulo sin romper a los demás.
+* CRN-03: pruebas unitarias por módulo.
+* CRN-02: trabajo en paralelo con contratos claros.
+
+### Opciones consideradas
+
+* Sin restricción: cualquier módulo usa las clases de cualquier otro
+* Interfaz explícita (fachada) por módulo y regla de dependencias acíclica
+
+### Resultado de la decisión
+
+Opción elegida: **"Interfaz explícita por módulo y regla de dependencias"**. La única forma de usar un módulo es a través de su fachada (`ViajesFacade`, `ReservasFacade`, etc.). Cada módulo es dueño de sus datos y ningún otro accede directamente a sus tablas. Las dependencias permitidas figuran en la tabla del Paso 5 y no forman ciclos (Gestión de reservas no depende de Gestión de viajes).
+
+### Consecuencias
+
+* Bueno, porque cada módulo oculta su implementación y puede cambiar sin afectar a los demás.
+* Bueno, porque las fachadas son el contrato de trabajo entre integrantes.
+* Malo, porque agrega código de delegación y requiere disciplina para no saltear las fachadas.
+* Malo, porque a veces un orquestador debe llamar a dos fachadas para evitar un ciclo.
+
+### Confirmación
+
+Una prueba automática de arquitectura falla si un módulo usa clases internas de otro o si aparece una dependencia no permitida.
+
+### Pros y contras de las opciones
+
+**Sin restricción**
+* Bueno, porque es lo más rápido de escribir.
+* Malo, porque erosiona la modularidad y dificulta las pruebas aisladas.
+
+**Fachada + regla de dependencias**
+* Bueno, porque protege la evolución y facilita probar.
+* Malo, porque agrega código y verificación.
+
+### Más información
+
+Tácticas *Encapsulate* y *Restrict dependencies*. Drivers: QA-06, CRN-02, CRN-03.
+
+---
+
+## ADR-07: Acceso a sistemas externos mediante adaptadores (Ports & Adapters)
+
+* Estado: propuesto
+* Decisores: equipo Trotamundos (completar nombres)
+* Fecha: 2026-10-28
+
+### Contexto y planteamiento del problema
+
+Trotamundos intercambia información con proveedores de correo, aerolíneas, hoteles, rentadoras, agencias y servicios de notificación push. Cada uno tiene sus propios formatos, protocolos y errores (QA-04). Se prevé sumar trenes y autobuses (QA-06).
+
+### Factores de decisión
+
+* QA-04: tolerar la diversidad de formatos y protocolos.
+* QA-06: sumar un proveedor nuevo sin modificar la lógica de negocio.
+* CRN-03: poder probar la lógica sin los proveedores reales.
+
+### Opciones consideradas
+
+* Cada módulo llama directamente a las APIs externas
+* Adaptadores en la capa de datos, con una interfaz común y un adaptador por tipo de proveedor
+
+### Resultado de la decisión
+
+Opción elegida: **"Adaptadores con interfaz común"** (`MailProviderAdapter`, `ProveedorAdapter`, `NotificadorAdapter`). Cada adaptador traduce el formato del proveedor a un modelo común de Trotamundos (tácticas *Use an intermediary*, *Abstract common services* y *Tailor interface*).
+
+### Consecuencias
+
+* Bueno, porque los cambios de un proveedor quedan acotados a su adaptador.
+* Bueno, porque un proveedor nuevo se incorpora con un adaptador nuevo.
+* Bueno, porque la lógica se prueba con adaptadores simulados.
+* Malo, porque hay que definir y mantener el modelo común.
+* Malo, porque cada adaptador es un componente más que construir y probar.
+
+### Confirmación
+
+El prototipo incluye un adaptador simulado con notificaciones y otro solo con sondeo. Agregar un tercero no modifica código fuera de su adaptador.
+
+### Pros y contras de las opciones
+
+**Llamadas directas**
+* Bueno, porque hay menos capas.
+* Malo, porque los formatos externos se filtran a toda la lógica.
+
+**Adaptadores**
+* Bueno, porque aísla y facilita la evolución y las pruebas.
+* Malo, porque agrega un modelo común y más componentes.
+
+### Más información
+
+Patrón *Ports & Adapters* (hexagonal) con adaptadores que actúan como *wrapper* del sistema externo. Relacionado con la Iteración 5 (contratos por proveedor). Drivers: QA-04, QA-06.
+
+---
+
+## ADR-08: Framework de aplicación con inversión de control y ORM
+
+* Estado: **propuesto, a confirmar por el equipo**
+* Decisores: equipo Trotamundos (completar nombres)
+* Fecha: 2026-10-28
+
+### Contexto y planteamiento del problema
+
+Para conectar los módulos por interfaces, sustituirlos en pruebas (CRN-03) y persistir entidades hay que elegir un framework. La elección condiciona la velocidad de construcción del prototipo.
+
+### Factores de decisión
+
+* Conocimiento previo del equipo.
+* Soporte de inversión de control y de pruebas unitarias.
+* Madurez del ORM y de la verificación de arquitectura.
+
+### Opciones consideradas
+
+* Spring Boot + Hibernate/JPA
+* NestJS + TypeORM
+* Django (ORM propio)
+* Sin framework (código manual)
+
+### Resultado de la decisión
+
+Opción elegida: **por definir**. Criterio: el stack que el equipo ya domina, siempre que ofrezca IoC y ORM. Hasta confirmarlo, los diagramas usan nombres independientes de la tecnología.
+
+### Consecuencias
+
+* Bueno, porque un framework maduro evita construir infraestructura propia.
+* Bueno, porque IoC facilita las pruebas unitarias.
+* Malo, porque el framework impone convenciones que hay que respetar.
+* Malo, porque, si no se confirma pronto, bloquea el comienzo del prototipo.
+
+### Confirmación
+
+El prototipo arranca con el framework elegido y una prueba unitaria de un módulo con dependencias simuladas.
+
+### Pros y contras de las opciones
+
+**Spring Boot + Hibernate/JPA**
+* Bueno, porque tiene un ecosistema maduro de inyección de dependencias, ORM y verificación de arquitectura.
+* Malo, porque exige conocer Java.
+
+**NestJS + TypeORM**
+* Bueno, porque integra IoC y comparte lenguaje con una SPA.
+* Malo, porque su ORM es menos maduro.
+
+**Django**
+* Bueno, porque es muy productivo para un prototipo.
+* Malo, porque IoC y módulos con interfaces explícitas son menos naturales.
+
+**Sin framework**
+* Bueno, porque no hay dependencias.
+* Malo, porque obliga a construir IoC y persistencia a mano.
+
+### Más información
+
+Tácticas de testabilidad *Dependency injection* (inversión de control) y *Abstract data sources*. Drivers: CRN-03.
