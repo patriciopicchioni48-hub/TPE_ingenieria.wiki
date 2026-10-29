@@ -1,4 +1,4 @@
-## Paso 2: Seleccionar los drivers a diseñar (Iteración 3)
+## Paso 2: Seleccionar los drivers a diseñar
 
 **Objetivo de la Iteración 3:** Garantizar la alta disponibilidad del sistema (**QA-02**) frente a caídas de infraestructura o fallas parciales, y dotar a la plataforma de robustez, tolerancia a fallos y resiliencia (**QA-04.1**, **QA-01.1**) ante interrupciones, latencia elevada o caídas en los sistemas externos de transporte, proveedores de correo y servicios de terceros.
 
@@ -19,7 +19,7 @@ En esta iteración 3, profundizamos en los mecanismos de resiliencia y la infrae
 
 ---
 
-### Paso 4: Seleccionar conceptos y diseños (Patrones y tácticas)
+### Paso 4: Seleccionar conceptos y diseños para satisfacer los drivers seleccionados 
 
 Para satisfacer los requerimientos de disponibilidad y resiliencia ante proveedores externos poco confiables, se evalúan las siguientes alternativas de diseño:
 
