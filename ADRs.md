@@ -456,3 +456,60 @@ El prototipo simula la caída de un proveedor externo y verifica que el *Circuit
 ### Más información
 
 Tácticas de resiliencia *Ping/Echo*, *Retry*, *Discard message* y *Shield*. Relacionado con ADR-09 y ADR-07. Drivers: QA-02, QA-04.1.
+
+
+## ADR-11: Diseño e Implementación Asíncrona del Módulo de Recomendaciones (Opción A)
+
+### Contexto y planteamiento del problema
+
+La especificación requiere incorporar un Módulo Avanzado (Opción A) que analice el historial y las preferencias de los usuarios para sugerir proactivamente alternativas de alojamiento, transporte o rutas, aplicando un esquema de optimización continua mediante *feedback* del usuario (*Human-in-the-loop*). Los cálculos algorítmicos predictivos son altamente intensivos en CPU y memoria. Si este módulo procesa la información de forma síncrona contra la base de datos principal, se violará el estricto umbral de latencia de 800ms (QA-01) y se saturará el núcleo transaccional durante los picos de tráfico de 2 millones de usuarios activos semanales (QA-03).
+
+### Factores de decisión
+
+- QA-01 (Rendimiento): mantener las latencias de lectura de itinerarios y sugerencias por debajo de 800ms en la web y 1,4s en móvil.
+- QA-03 (Escalabilidad): evitar que el procesamiento analítico bloquee el *pool* de conexiones de la base transaccional principal (PostgreSQL).
+- QA-06 (Evolucionabilidad): permitir que el algoritmo de recomendación pueda sustituirse o mejorarse en el futuro sin reescribir el resto del sistema.
+- Requisito Funcional (Opción A): soportar el ajuste continuo (*Human-in-the-loop*).
+
+### Opciones consideradas
+
+- A. Cálculo síncrono en tiempo real y lectura directa contra la base transaccional maestra.
+- B. Módulo asíncrono con procesamiento delegado vía *Message Broker* y almacenamiento optimizado independiente.
+- C. Microservicio externo de Inteligencia Artificial (Serverless) alojado fuera del monolito modular.
+
+### Resultado de la decisión
+
+Opción elegida: **B**, diseñar un módulo interno de Recomendaciones (dentro del Monolito Modular) que procese la información de manera asíncrona. El cálculo de preferencias y pesos algorítmicos se ejecuta en segundo plano consumiendo eventos mediante el *Message Broker* (instanciado en el ADR-09). Los resultados pre-calculados se persisten en un almacenamiento optimizado exclusivo del módulo. Cuando el usuario interactúa (*Human-in-the-loop*), la interfaz envía un evento asíncrono rápido a la cola para actualizar los pesos sin bloquear al usuario.
+
+### Consecuencias
+
+- Bueno, porque protege QA-01 garantizando que la lectura de las sugerencias (pre-calculadas) tome solo unos pocos milisegundos.
+- Bueno, porque aísla la carga de procesamiento computacional protegiendo la disponibilidad de la base transaccional operativa (QA-03).
+- Bueno, porque encapsula la lógica algorítmica detrás de una fachada, permitiendo evolucionar el modelo matemático sin alterar otros módulos (QA-06).
+- Malo, porque requiere operar una infraestructura de persistencia adicional y específica para los datos del motor de recomendaciones.
+- Malo, porque introduce consistencia eventual; el ajuste del perfil ante el rechazo de una sugerencia no es matemáticamente instantáneo, dependiendo del tiempo de procesamiento del *broker*.
+
+### Confirmación
+
+El prototipo deberá exponer un *endpoint* de lectura rápida (`GET /recomendaciones`) que responda en menos de 800ms devolviendo sugerencias cacheadas o pre-calculadas, y un *endpoint* de escritura asíncrona (`POST /recomendaciones/feedback`) que devuelva HTTP 202 sin bloquear el hilo principal.
+
+### Pros y contras de las opciones
+
+**A. Cálculo síncrono en tiempo real**
+- Bueno, porque evita la duplicación de datos y la complejidad de la asincronía.
+- Malo, porque el procesamiento algorítmico bloquea los hilos HTTP, excediendo masivamente el límite de 800ms y saturando la base principal.
+- Efecto en la decisión: Violación directa de QA-01 y QA-03. Se descarta.
+
+**B. Módulo asíncrono con Message Broker y persistencia independiente**
+- Bueno, porque distribuye la carga en el tiempo y aísla el esfuerzo computacional, protegiendo las latencias de lectura.
+- Malo, porque aumenta la complejidad estructural al introducir un repositorio de datos segregado para este módulo.
+- Efecto en la decisión: Es el *trade-off* más aceptable para cumplir con la latencia estricta exigida a escala masiva. Se elige.
+
+**C. Microservicio Externo (Serverless)**
+- Bueno, porque aísla el cómputo en hardware independiente y permite usar un ecosistema nativo de IA (como Python/TensorFlow).
+- Malo, porque rompe la decisión arquitectónica fundamental fundacional (ADR-01: Monolito Modular) y añade alta complejidad de red.
+- Efecto en la decisión: Aunque tentadora a nivel de infraestructura, contradice la topología elegida para el diseño inicial. Se descarta.
+
+### Más información
+
+Tácticas de Rendimiento y Escalabilidad *Descouple*, *Defer message processing* y *Introduce concurrency*. Relacionado con ADR-01 (Monolito Modular) y ADR-09 (Message Broker). Drivers: QA-01, QA-03, QA-06, RF-Opción A.
