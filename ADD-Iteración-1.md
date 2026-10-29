@@ -120,7 +120,7 @@ En esta etapa se identifican los módulos de la arquitectura, se asignan sus res
 
 
 ## Paso 6: Dibujar las vistas arquitectonicas y registrar las decisiones arquitectonicas
-En este paso se tiene que hacer un diagrama de la arquitectura. Para esta iteración, decidimos implenetar el diagrama de módulos para ver como quedaria resprestado el sistema, que al ser un monilito por capaz, estaria todo ubicado en un mismo bloque grande y dentro del mismo estarian los bloques chicos.
+En este paso se tiene que hacer un diagrama de la arquitectura. Para esta iteración, decidimos implementar el diagrama de módulos para ver como quedaria respetando el sistema, que al ser un monilito por capas, estaria todo ubicado en un mismo bloque grande y dentro del mismo estarian los bloques chicos.
 
 <img width="450" height="552" alt="imagen" src="https://github.com/user-attachments/assets/e7437ffd-e8f5-4321-8396-1b52a19c2bc9" />
 
