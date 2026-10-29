@@ -1,5 +1,5 @@
 
-> **Nota de método.** Esta iteración sigue la secuencia habitual de ADD para un sistema nuevo en un dominio conocido: (1) estructura general del sistema, (2) **estructuras que soportan la funcionalidad primaria**, (3..n) refinamiento para los atributos de calidad. La Iteración 1 cubrió el punto 1. Esta es el punto 2.
+
 
 ## Paso 2: Seleccionar los driver a diseñar
 
