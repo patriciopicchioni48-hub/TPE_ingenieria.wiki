@@ -357,8 +357,6 @@ El prototipo arranca con el framework elegido y una prueba unitaria de un módul
 
 Tácticas de testabilidad *Dependency injection* (inversión de control) y *Abstract data sources*. Drivers: CRN-03.
 
-Siguiendo estrictamente la estructura, numeración correlativa y formato de los ADRs anteriores, redactamos los dos nuevos ADRs correspondientes a las decisiones estructurales y de resiliencia adoptadas en la **Iteración 3** (*Disponibilidad y Resiliencia*):
-
 ---
 
 ## ADR-09: Desacoplamiento asíncrono y encolamiento de operaciones mediante Message Broker
