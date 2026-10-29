@@ -357,67 +357,130 @@ El prototipo arranca con el framework elegido y una prueba unitaria de un módul
 
 Tácticas de testabilidad *Dependency injection* (inversión de control) y *Abstract data sources*. Drivers: CRN-03.
 
-ADR-09: Desacoplamiento asíncrono y encolamiento de operaciones mediante Message Broker
-Estado: propuesto
+Siguiendo estrictamente la estructura, numeración correlativa y formato de los ADRs anteriores, redactamos los dos nuevos ADRs correspondientes a las decisiones estructurales y de resiliencia adoptadas en la **Iteración 3** (*Disponibilidad y Resiliencia*):
 
-Decisores: equipo Trotamundos (completar nombres)
+---
 
-Fecha: 2026-10-28
+## ADR-09: Desacoplamiento asíncrono y encolamiento de operaciones mediante Message Broker
 
-Contexto y planteamiento del problema
+* Estado: propuesto
+* Decisores: equipo Trotamundos (completar nombres)
+* Fecha: 2026-10-28
+
+### Contexto y planteamiento del problema
+
 Trotamundos debe procesar periódicamente bandejas de correo para extraer reservas (CU-08) y sincronizarse de forma continua con sistemas externos de transporte y hoteles (CU-09, CU-10). Realizar estas operaciones de forma síncrona y bloqueante dentro del flujo de atención al usuario degrada drásticamente la latencia de respuesta de la aplicación web y móvil (QA-01.1) y provoca que la plataforma sea vulnerable ante caídas o lentitudes de terceros, comprometiendo la disponibilidad global (QA-02).
 
-Factores de decisión
-QA-01.1 y QA-02: aislar las operaciones pesadas o inestables para que no bloqueen los hilos del servidor ni afecten la disponibilidad del usuario.
+### Factores de decisión
 
-Escalabilidad (QA-03): permitir procesar grandes volúmenes de eventos de sincronización en segundo plano de forma distribuida.
+* QA-01.1 y QA-02: aislar las operaciones pesadas o inestables para que no bloqueen los hilos del servidor ni afecten la disponibilidad del usuario.
+* Escalabilidad (QA-03): permitir procesar grandes volúmenes de eventos de sincronización en segundo plano de forma distribuida.
+* Interoperabilidad (QA-04.1): absorber picos de tráfico y variaciones de velocidad en las APIs externas sin saturar los recursos internos.
 
-Interoperabilidad (QA-04.1): absorber picos de tráfico y variaciones de velocidad en las APIs externas sin saturar los recursos internos.
+### Opciones consideradas
 
-Opciones consideradas
-A. Procesamiento síncrono directo mediante llamadas HTTP bloqueantes en hilos de la aplicación.
+* A. Procesamiento síncrono directo mediante llamadas HTTP bloqueantes en hilos de la aplicación.
+* B. Desacoplamiento asíncrono mediante un sistema de colas de mensajes (*Message Broker*).
+* C. Procesamiento mediante tablas de base de datos a modo de cola de tareas (*polling* manual).
 
-B. Desacoplamiento asíncrono mediante un sistema de colas de mensajes (Message Broker).
+### Resultado de la decisión
 
-C. Procesamiento mediante tablas de base de datos a modo de cola de tareas (polling manual).
+Opción elegida: **B**, introduciendo un **Message Broker** para encolar y despachar de forma asíncrona todas las tareas de ingesta de correos y sincronización con proveedores externos, liberando por completo los hilos de atención transaccional.
 
-Resultado de la decisión
-Opción elegida: B, introduciendo un Message Broker para encolar y despachar de forma asíncrona todas las tareas de ingesta de correos y sincronización con proveedores externos, liberando por completo los hilos de atención transaccional.
+### Consecuencias
 
-Consecuencias
-Bueno, porque protege la disponibilidad del sistema (QA-02) al evitar que las demoras de servicios externos afecten la experiencia del usuario.
+* Bueno, porque protege la disponibilidad del sistema (QA-02) al evitar que las demoras de servicios externos afecten la experiencia del usuario.
+* Bueno, porque permite escalar los consumidores (*Workers*) de forma independiente según el volumen de mensajes en cola.
+* Malo, porque introduce una nueva pieza de infraestructura (*broker*) que requiere operación, monitoreo y gestión de fallos.
+* Malo, porque se pasa a un esquema de consistencia eventual en las actualizaciones externas.
 
-Bueno, porque permite escalar los consumidores (Workers) de forma independiente según el volumen de mensajes en cola.
+### Confirmación
 
-Malo, porque introduce una nueva pieza de infraestructura (broker) que requiere operación, monitoreo y gestión de fallos.
+El prototipo incluye la integración con el *broker* para encolar eventos de sincronización y verifica que las llamadas de los clientes responden de forma inmediata sin esperar la respuesta de las APIs externas.
 
-Malo, porque se pasa a un esquema de consistencia eventual en las actualizaciones externas.
+### Pros y contras de las opciones
 
-Confirmación
-El prototipo incluye la integración con el broker para encolar eventos de sincronización y verifica que las llamadas de los clientes responden de forma inmediata sin esperar la respuesta de las APIs externas.
+**A. Procesamiento síncrono directo**
 
-Pros y contras de las opciones
-A. Procesamiento síncrono directo
+* Bueno, porque la arquitectura es más simple y no requiere componentes adicionales.
+* Malo, porque una falla o latencia en un tercero colapsa los hilos del servidor (*thread starvation*).
+* Efecto en la decisión: Incumple gravemente QA-01.1 y QA-02. Se descarta.
 
-Bueno, porque la arquitectura es más simple y no requiere componentes adicionales.
+**B. Desacoplamiento asíncrono con Message Broker**
 
-Malo, porque una falla o latencia en un tercero colapsa los hilos del servidor (thread starvation).
+* Bueno, porque aísla componentes, absorbe picos y garantiza resiliencia.
+* Malo, porque agrega complejidad operativa.
+* Efecto en la decisión: Es la opción que mejor satisface los drivers de disponibilidad y latencia. Se elige.
 
-Efecto en la decisión: Incumple gravemente QA-01.1 y QA-02. Se descarta.
+**C. Cola basada en tablas de base de datos**
 
-B. Desacoplamiento asíncrono con Message Broker
+* Bueno, porque reutiliza la infraestructura relacional existente (PostgreSQL).
+* Malo, porque genera contención de bloqueos (*table locking*) y alto costo de I/O en la base de datos transaccional ante alto volumen de tareas.
+* Efecto en la decisión: Se descarta por el riesgo de afectar el rendimiento general (QA-01).
 
-Bueno, porque aísla componentes, absorbe picos y garantiza resiliencia.
+### Más información
 
-Malo, porque agrega complejidad operativa.
+Tácticas de tolerancia a fallos *Descouple* y *Defer message processing*. Drivers: QA-01.1, QA-02, QA-03, QA-04.1.
 
-Efecto en la decisión: Es la opción que mejor satisface los drivers de disponibilidad y latencia. Se elige.
+---
 
-C. Cola basada en tablas de base de datos
+## ADR-10: Protección ante fallos de proveedores externos mediante el patrón Circuit Breaker y Reintentos con Backoff
 
-Bueno, porque reutiliza la infraestructura relacional existente (PostgreSQL).
+* Estado: propuesto
+* Decisores: equipo Trotamundos (completar nombres)
+* Fecha: 2026-10-28
 
-Malo, porque genera contención de bloqueos (table locking) y alto costo de I/O en la base de datos transaccional ante alto volumen de tareas.
+### Contexto y planteamiento del problema
 
-Efecto en la decisión: Se descarta por el riesgo de afectar el rendimiento general (QA-01).
+El sistema depende fuertemente de APIs externas de aerolíneas, hoteles, agencias y proveedores de correo (CU-08, CU-09, CU-10). Ante caídas intermitentes, latencia extrema o interrupciones prolongadas de estos terceros, las solicitudes continuas hacia los servicios caídos provocan agotamiento de conexiones de red y propagan el fallo en cascada hacia el interior de Trotamundos, violando el umbral de disponibilidad (QA-02).
 
+### Factores de decisión
+
+* QA-02 (Disponibilidad): el sistema debe mantenerse operativo para los usuarios incluso si múltiples proveedores externos colapsan.
+* QA-04.1 (Interoperabilidad resiliente): manejar de forma elegante los errores y la indisponibilidad de las plataformas de terceros.
+* Recuperación autónoma: permitir que el sistema reintente operaciones fallidas sin requerir intervención manual ni saturar al proveedor cuando este se recupera.
+
+### Opciones consideradas
+
+* A. Llamadas directas con manejo básico de excepciones (*try-catch* y timeout fijo).
+* B. Implementación del patrón *Circuit Breaker* combinado con políticas de reintento inteligente (*Exponential Backoff con Jitter*).
+* C. Desactivación manual de integraciones ante fallos detectados por monitoreo.
+
+### Resultado de la decisión
+
+Opción elegida: **B**, incorporando el patrón **Circuit Breaker** (con estados *Closed*, *Open* y *Half-Open*) en el módulo de *Integración con Terceros*, junto con políticas de reintento progresivo y aleatorio (*Exponential Backoff con Jitter*).
+
+### Consecuencias
+
+* Bueno, porque evita el consumo innecesario de recursos y previene fallos en cascada cuando un proveedor externo cae.
+* Bueno, porque provee respuestas de respaldo (*fallback*) automáticas o estados previos cacheados sin interrumpir al usuario.
+* Malo, porque requiere ajustar adecuadamente los umbrales de sensibilidad a fallos y los tiempos de espera (*sleep windows*).
+* Malo, porque agrega complejidad de configuración y pruebas en el módulo de integración.
+
+### Confirmación
+
+El prototipo simula la caída de un proveedor externo y verifica que el *Circuit Breaker* abre el circuito, evita las peticiones subsiguientes y retorna la respuesta de respaldo de forma inmediata.
+
+### Pros y contras de las opciones
+
+**A. Llamadas directas con timeout fijo**
+
+* Bueno, porque es fácil de implementar.
+* Malo, porque ante caídas prolongadas sigue enviando tráfico al tercero, agotando recursos y provocando bloqueos en cadena.
+* Efecto en la decisión: No garantiza la disponibilidad exigida en QA-02. Se descarta.
+
+**B. Circuit Breaker + Exponential Backoff con Jitter**
+
+* Bueno, porque aísla fallos de manera autónoma, protege los recursos internos y facilita la recuperación ordenada.
+* Malo, porque requiere lógica adicional de control de estados.
+* Efecto en la decisión: Satisface plenamente QA-02 y QA-04.1. Se elige.
+
+**C. Desactivación manual**
+
+* Bueno, porque no requiere lógica compleja en el código.
+* Malo, porque depende de la reacción humana, introduciendo demoras inaceptables ante incidentes nocturnos o masivos.
+* Efecto en la decisión: Incompatible con el estándar de disponibilidad (máximo 5 min de inactividad mensual). Se descarta.
+
+### Más información
+
+Tácticas de resiliencia *Ping/Echo*, *Retry*, *Discard message* y *Shield*. Relacionado con ADR-09 y ADR-07. Drivers: QA-02, QA-04.1.
