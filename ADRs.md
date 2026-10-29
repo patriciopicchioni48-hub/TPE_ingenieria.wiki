@@ -80,10 +80,6 @@ Se decide aislar completamente el procesamiento analítico creando un módulo in
 
 ## ADR-04: Estructura cliente-servidor: backend en capas y clientes web (SPA) y móvil
 
-* Estado: propuesto
-* Decisores: equipo Trotamundos (completar nombres)
-* Fecha: 2026-10-28
-
 ### Contexto y planteamiento del problema
 
 La Iteración 1 fijó el monolito modular y sus seis módulos, pero no definió la estructura interna del backend ni cómo lo consumen los clientes. Trotamundos tiene dos clientes (web y móvil) y el móvil debe aprovechar capacidades nativas como GPS (QA-07.2) y mostrar contenido en menos de 1,4 s (QA-01.3).
@@ -142,10 +138,6 @@ Estilo cliente-servidor y patrón *Layers*. Si las experiencias web y móvil div
 
 ## ADR-05: Módulos por capacidad de negocio y dos módulos nuevos (Usuarios y Acceso, Notificaciones)
 
-* Estado: propuesto
-* Decisores: equipo Trotamundos (completar nombres)
-* Fecha: 2026-10-28
-
 ### Contexto y planteamiento del problema
 
 Para repartir el trabajo (CRN-02) hay que identificar los módulos que soportan todos los casos de uso. La Iteración 1 definió seis módulos, pero algunos casos de uso no tienen un módulo dueño: la gestión de cuentas, la vinculación del correo y los permisos de itinerarios compartidos, y las alertas al usuario (CU-10).
@@ -194,10 +186,6 @@ Táctica *Increase cohesion* (redistribuir responsabilidades entre módulos). Re
 
 ## ADR-06: Interfaz explícita por módulo (fachada) y regla de dependencias
 
-* Estado: propuesto
-* Decisores: equipo Trotamundos (completar nombres)
-* Fecha: 2026-10-28
-
 ### Contexto y planteamiento del problema
 
 En un monolito modular nada impide que un módulo llame a las clases internas de otro. Sin una regla, los módulos terminan acoplados por sus detalles y se pierden las ventajas de la modularidad (QA-06). También hace falta que cada módulo se pueda probar de forma aislada (CRN-03).
@@ -245,10 +233,6 @@ Tácticas *Encapsulate* y *Restrict dependencies*. Drivers: QA-06, CRN-02, CRN-0
 ---
 
 ## ADR-07: Acceso a sistemas externos mediante adaptadores (Ports & Adapters)
-
-* Estado: propuesto
-* Decisores: equipo Trotamundos (completar nombres)
-* Fecha: 2026-10-28
 
 ### Contexto y planteamiento del problema
 
@@ -299,9 +283,6 @@ Patrón *Ports & Adapters* (hexagonal) con adaptadores que actúan como *wrapper
 
 ## ADR-08: Framework de aplicación con inversión de control y ORM
 
-* Estado: **propuesto, a confirmar por el equipo**
-* Decisores: equipo Trotamundos (completar nombres)
-* Fecha: 2026-10-28
 
 ### Contexto y planteamiento del problema
 
@@ -360,10 +341,6 @@ Tácticas de testabilidad *Dependency injection* (inversión de control) y *Abst
 ---
 
 ## ADR-09: Desacoplamiento asíncrono y encolamiento de operaciones mediante Message Broker
-
-* Estado: propuesto
-* Decisores: equipo Trotamundos (completar nombres)
-* Fecha: 2026-10-28
 
 ### Contexto y planteamiento del problema
 
@@ -424,9 +401,6 @@ Tácticas de tolerancia a fallos *Descouple* y *Defer message processing*. Drive
 
 ## ADR-10: Protección ante fallos de proveedores externos mediante el patrón Circuit Breaker y Reintentos con Backoff
 
-* Estado: propuesto
-* Decisores: equipo Trotamundos (completar nombres)
-* Fecha: 2026-10-28
 
 ### Contexto y planteamiento del problema
 
