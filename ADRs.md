@@ -356,3 +356,68 @@ El prototipo arranca con el framework elegido y una prueba unitaria de un módul
 ### Más información
 
 Tácticas de testabilidad *Dependency injection* (inversión de control) y *Abstract data sources*. Drivers: CRN-03.
+
+ADR-09: Desacoplamiento asíncrono y encolamiento de operaciones mediante Message Broker
+Estado: propuesto
+
+Decisores: equipo Trotamundos (completar nombres)
+
+Fecha: 2026-10-28
+
+Contexto y planteamiento del problema
+Trotamundos debe procesar periódicamente bandejas de correo para extraer reservas (CU-08) y sincronizarse de forma continua con sistemas externos de transporte y hoteles (CU-09, CU-10). Realizar estas operaciones de forma síncrona y bloqueante dentro del flujo de atención al usuario degrada drásticamente la latencia de respuesta de la aplicación web y móvil (QA-01.1) y provoca que la plataforma sea vulnerable ante caídas o lentitudes de terceros, comprometiendo la disponibilidad global (QA-02).
+
+Factores de decisión
+QA-01.1 y QA-02: aislar las operaciones pesadas o inestables para que no bloqueen los hilos del servidor ni afecten la disponibilidad del usuario.
+
+Escalabilidad (QA-03): permitir procesar grandes volúmenes de eventos de sincronización en segundo plano de forma distribuida.
+
+Interoperabilidad (QA-04.1): absorber picos de tráfico y variaciones de velocidad en las APIs externas sin saturar los recursos internos.
+
+Opciones consideradas
+A. Procesamiento síncrono directo mediante llamadas HTTP bloqueantes en hilos de la aplicación.
+
+B. Desacoplamiento asíncrono mediante un sistema de colas de mensajes (Message Broker).
+
+C. Procesamiento mediante tablas de base de datos a modo de cola de tareas (polling manual).
+
+Resultado de la decisión
+Opción elegida: B, introduciendo un Message Broker para encolar y despachar de forma asíncrona todas las tareas de ingesta de correos y sincronización con proveedores externos, liberando por completo los hilos de atención transaccional.
+
+Consecuencias
+Bueno, porque protege la disponibilidad del sistema (QA-02) al evitar que las demoras de servicios externos afecten la experiencia del usuario.
+
+Bueno, porque permite escalar los consumidores (Workers) de forma independiente según el volumen de mensajes en cola.
+
+Malo, porque introduce una nueva pieza de infraestructura (broker) que requiere operación, monitoreo y gestión de fallos.
+
+Malo, porque se pasa a un esquema de consistencia eventual en las actualizaciones externas.
+
+Confirmación
+El prototipo incluye la integración con el broker para encolar eventos de sincronización y verifica que las llamadas de los clientes responden de forma inmediata sin esperar la respuesta de las APIs externas.
+
+Pros y contras de las opciones
+A. Procesamiento síncrono directo
+
+Bueno, porque la arquitectura es más simple y no requiere componentes adicionales.
+
+Malo, porque una falla o latencia en un tercero colapsa los hilos del servidor (thread starvation).
+
+Efecto en la decisión: Incumple gravemente QA-01.1 y QA-02. Se descarta.
+
+B. Desacoplamiento asíncrono con Message Broker
+
+Bueno, porque aísla componentes, absorbe picos y garantiza resiliencia.
+
+Malo, porque agrega complejidad operativa.
+
+Efecto en la decisión: Es la opción que mejor satisface los drivers de disponibilidad y latencia. Se elige.
+
+C. Cola basada en tablas de base de datos
+
+Bueno, porque reutiliza la infraestructura relacional existente (PostgreSQL).
+
+Malo, porque genera contención de bloqueos (table locking) y alto costo de I/O en la base de datos transaccional ante alto volumen de tareas.
+
+Efecto en la decisión: Se descarta por el riesgo de afectar el rendimiento general (QA-01).
+
