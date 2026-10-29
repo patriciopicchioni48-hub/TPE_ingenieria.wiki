@@ -95,8 +95,12 @@ graph TD
     C1 & C2 -->|Persistencia| G[(PostgreSQL Master)]
     G -->|Replicación| H[(PostgreSQL Standby)]
 ```
+--- 
 
-Vista de Estados: Circuit Breaker en Integración con Terceros
+Vista de Estados (State Machine / Dynamic View)
+(Complementa el Patrón Circuit Breaker)
+
+Para documentar formalmente la resiliencia en el módulo de Integración con Terceros, es crítico mostrar cómo transiciona la comunicación con un proveedor externo ante caídas y recuperaciones.
 
 ```mermaid
 stateDiagram-v2
@@ -110,6 +114,49 @@ stateDiagram-v2
     HALF_OPEN --> CLOSED : Peticiones de prueba exitosas
     HALF_OPEN --> OPEN : Petición de prueba falla
 ```
+---
+
+Vista de Secuencia y Procesamiento de Eventos (Asíncrono y Tolerante a Fallos): 
+Esta vista detalla la interacción dinámica entre los componentes del sistema cuando se produce una sincronización o actualización de reservas con proveedores externos. Su objetivo principal es demostrar cómo el desacoplamiento asíncrono y el Circuit Breaker evitan bloqueos en los hilos de atención al usuario, cumpliendo con los requerimientos de latencia (QA-01.1) y disponibilidad general de la plataforma (QA-02).
+
+```mermaid 
+sequenceDiagram
+    autonumber
+    actor Planificador as Planificador de Tareas / Usuario
+    participant GM as Módulo de Gestión / API
+    participant Broker as Message Broker (Cola)
+    participant Worker as Worker de Integración
+    participant CB as Circuit Breaker
+    participant Ext as Proveedor Externo (API Aerolínea/Hotel)
+
+    Planificador->>GM: Dispara solicitud de sincronización / actualización
+    GM->>Broker: Encola evento de sincronización (Async)
+    Broker-->>GM: Confirma encolamiento (HTTP 202 Accepted)
+    GM-->>Planificador: Operación registrada en segundo plano
+    
+    Note over Broker, Worker: Procesamiento Asíncrono (Desacoplado de la UI)
+    
+    Broker->>Worker: Despacha evento de sincronización
+    Worker->>CB: Solicita datos o estado de reserva
+    
+    alt Circuit Breaker en Estado CLOSED / HALF-OPEN
+        CB->>Ext: Realiza petición HTTP estándar
+        alt Éxito en la respuesta
+            Ext-->>CB: Datos de reserva actualizados
+            CB-->>Worker: Respuesta exitosa
+            Worker->>GM: Actualiza base de datos local (Master)
+        else Error de Red / Timeout del Proveedor
+            Ext--xCB: Falla o latencia extrema (> umbral)
+            CB-->>Worker: Excepción capturada / Registro de fallo
+            Worker->>Broker: Reencola evento aplicando Exponential Backoff + Jitter
+        end
+    else Circuit Breaker en Estado OPEN
+        CB-->>Worker: Retorna Fallback inmediato (Fast Fail)
+        Worker->>GM: Conserva estado anterior / Evita agotamiento de recursos
+    end
+```
+
+---
 
 ### Decisiones Arquitectónicas Registradas (ADR - Resumen)
 
