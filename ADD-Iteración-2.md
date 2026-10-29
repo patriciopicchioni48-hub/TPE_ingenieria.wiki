@@ -403,14 +403,14 @@ El arquitecto identificó los módulos de los casos primarios. Otro integrante i
 |:--|:--|:--|
 | **CU-01 / CU-03** | **Completamente abordado** | Módulos en todas las capas (`ViajesController`, `ViajesFacade`, `ReservasFacade`, repositorios), secuencia (Vista 3) e interfaces preliminares. |
 | **CU-08** | Parcialmente abordado | `CorreoFacade`, `MailProviderAdapter` y secuencia (Vista 4). Falta decidir cómo se extraen las reservas (plantillas, reglas o modelos) y la vinculación autorizada del buzón. |
-| **CU-10 (CU-09)** | Parcialmente abordado | `IntegracionFacade`, `ProveedorAdapter` y secuencia (Vista 5). Falta el diseño asíncrono (Iteración 3) y el detalle de adaptadores por proveedor. |
+| **CU-10 (CU-09)** | Parcialmente abordado | `IntegracionFacade`, `ProveedorAdapter` y secuencia (Vista 5). Falta el diseño asíncrono y el detalle de adaptadores por proveedor. |
 | **CRN-02** | Parcialmente abordado | Tabla de asignación por módulo. Faltan los nombres y los módulos de los casos secundarios. |
 | **CRN-03** (nuevo) | Parcialmente abordado | IoC e interfaces explícitas. Falta definir la estrategia de pruebas por capa. |
 | QA-06 Evolucionabilidad | Parcialmente abordado | Interfaces explícitas, regla de dependencias, adaptadores por tipo de proveedor. Falta formalizar los contratos. |
 | QA-04 Interoperabilidad | Parcialmente abordado | Adaptadores con un modelo común (*Tailor interface*, *Abstract common services*). Falta el detalle por proveedor. |
 | QA-05 Seguridad y privacidad | Parcialmente abordado | Módulo Usuarios y Acceso y `AccesoFacade` identificados. Sin mecanismos todavía. |
-| QA-01.1, QA-01.2, QA-01.3, QA-03 | Parcialmente abordado (sin cambios) | Sin decisiones relevantes: es necesario conocer los elementos que participan en los casos de uso asociados, ya identificados acá. Se tratan en la Iteración 3. |
-| QA-02 Disponibilidad | No abordado | Sin decisiones relevantes. Se trata en la Iteración 4. |
+| QA-01.1, QA-01.2, QA-01.3, QA-03 | Parcialmente abordado (sin cambios) | Sin decisiones relevantes: es necesario conocer los elementos que participan en los casos de uso asociados, ya identificados acá. |
+| QA-02 Disponibilidad | No abordado | Sin decisiones relevantes. |
 | QA-07 Usabilidad e internacionalización | No abordado | Solo se identificó el elemento `AlmacenLocal` en móvil. |
 | CRN-01 Estructura general | Completamente abordado | Quedó completa con la estructura en capas (*Layers*). |
 
@@ -426,14 +426,3 @@ Se cuestionan los supuestos de las decisiones de esta iteración. Los riesgos se
 | CU-08 y CU-10 llaman a Reservas y Viajes de forma síncrona; **podrían acoplar** los tiempos de la ingesta con las consultas. | Mensajería asíncrona en la Iteración 3. |
 | Sin verificación automática de la regla de dependencias; **podría erosionarse** la modularidad con el tiempo. | Prueba de arquitectura en el prototipo (Spec-driven). |
 | Se asume un cliente web SPA. Si el equipo prefiere renderizado en servidor, cambian los tiempos de QA-01.2. | Confirmar con el equipo (ADR-04). |
-
-### ¿Hace falta otra iteración?
-
-Sí. Hoja de ruta propuesta, guiada por riesgo:
-
-| Iteración | Objetivo | Drivers |
-|:--|:--|:--|
-| 3 | Ejecución, ingesta y lecturas a escala | QA-01.1, QA-01.2, QA-01.3, QA-03 |
-| 4 | Tolerancia a fallas | QA-02 |
-| 5 | Contratos, adaptadores y evolución | QA-04, QA-06, CU-09/CU-10 |
-| 6 | Seguridad, internacionalización y requerimiento avanzado (Opción A o B) | QA-05, QA-07, módulo avanzado |
