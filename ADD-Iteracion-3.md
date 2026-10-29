@@ -17,24 +17,40 @@ En esta iteración 3, profundizamos en los mecanismos de resiliencia y la infrae
 
 ---
 
-## Paso 4: Seleccionar conceptos y diseños (Patrones y tácticas)
+Aquí tienes la actualización del **Paso 4** incluyendo una **Alternativa C** (Caché Agresiva y Respuestas de Respaldo / Estrategia *Cache-First*) y la justificación de por qué se descarta, manteniendo exactamente el mismo estilo formal y metodológico del documento.
+
+---
+
+### Paso 4: Seleccionar conceptos y diseños (Patrones y tácticas)
 
 Para satisfacer los requerimientos de disponibilidad y resiliencia ante proveedores externos poco confiables, se evalúan las siguientes alternativas de diseño:
 
-### Alternativa A: Comunicación Síncrona Directa y Bloqueante
+#### Alternativa A: Comunicación Síncrona Directa y Bloqueante
 
 Las peticiones hacia las aerolíneas, hoteles o servicios de correo se realizan de forma directa y síncrona mediante llamadas HTTP desde los hilos de la aplicación web.
 
 * *Análisis frente a QA-04.1 / QA-01.1:* Si un proveedor externo experimenta latencia extrema o cae, los hilos del servidor de Trotamundos se bloquean esperando la respuesta. Esto agota el pool de conexiones, genera una reacción en cadena (*thread starvation*) y provoca que la aplicación completa deje de responder, incumpliendo gravemente **QA-02** (Disponibilidad).
 
-### Alternativa B: Desacoplamiento Asíncrono, Patrón Circuit Breaker y Reintentos con Backoff Exponencial (Seleccionada)
+#### Alternativa C: Caché Local Agresiva y Respuestas de Respaldo (Estrategia *Cache-First*)
+
+Se implementa una capa de caché distribuida de alta velocidad (como Redis) para almacenar todas las respuestas de las APIs de los proveedores externos. Ante una falla o latencia de un tercero, el sistema responde directamente con el último dato disponible en caché sin intentar comunicarse con el exterior.
+
+* *Análisis frente a QA-01.1 (Rendimiento y Latencia):* Ofrece tiempos de respuesta excelentes en las consultas de lectura, ya que evita por completo el acceso a redes externas lentas.
+* *Por qué se descarta:*
+1. **Problemas críticos de consistencia:** En un dominio de gestión de viajes, mostrar información desactualizada (por ejemplo, omitir una cancelación de vuelo o un cambio de horario notificado por la aerolínea en CU-10) puede provocar que el usuario pierda su vuelo o sufra graves inconvenientes.
+2. **Limitaciones en operaciones de escritura:** La caché solo resuelve consultas de lectura. No soluciona el problema de las tareas pesadas en segundo plano (como el procesamiento masivo de correos de la bandeja de entrada) ni protege al sistema ante fallos cuando el usuario intenta realizar acciones transaccionales directas.
+3. **Vulnerabilidad ante expiración:** Si la caché expira y el proveedor externo continúa caído, la primera solicitud que intente refrescar el dato volverá a impactar directamente contra el sistema externo bloqueando los hilos de ejecución.
+
+
+
+#### Alternativa B: Desacoplamiento Asíncrono, Patrón Circuit Breaker y Reintentos con Backoff Exponencial (Seleccionada)
 
 Se introduce un *Message Broker* (ej. RabbitMQ o Redis Streams) para manejar las tareas de sincronización de forma asíncrona, combinándolo con el patrón **Circuit Breaker** (Cortacircuito) y políticas de reintento inteligente en el módulo de *Integración con Terceros*.
 
-* *Análisis frente a QA-04.1 / QA-01.1:* Cuando un servicio externo falla repetidamente, el *Circuit Breaker* abre el circuito y evita enviar nuevas peticiones que agoten recursos, devolviendo respuestas almacenadas en caché o degradando la funcionalidad de forma controlada sin afectar el núcleo del sistema. Las operaciones de sincronización pesadas se encolan y se procesan en segundo plano de manera asíncrona.
+* *Análisis frente a QA-04.1 / QA-01.1:* Cuando un servicio externo falla repetidamente, el *Circuit Breaker* abre el circuito y evita enviar nuevas peticiones que agoten recursos, degradando la funcionalidad de forma controlada sin afectar el núcleo del sistema. Las operaciones de sincronización pesadas se encolan y se procesan en segundo plano de manera asíncrona.
 * *Análisis frente a QA-02 (Disponibilidad):* Al aislar las fallas externas y utilizar múltiples instancias del monolito modular detrás de un balanceador de carga con una base de datos de alta disponibilidad (Master-Standby con failover automático), se asegura que el impacto de cualquier proveedor externo sea nulo sobre la disponibilidad global de la plataforma.
 
-**Conclusión:** Se selecciona la **Alternativa B**, ya que garantiza el aislamiento de fallos externos y protege la disponibilidad del sistema ante interrupciones de terceros.
+**Conclusión:** Se selecciona la **Alternativa B**, ya que garantiza el aislamiento robusto de fallos externos, protege la disponibilidad del sistema y mantiene una correcta sincronización de datos sin depender exclusivamente de estados cacheados obsoletos.
 
 ---
 
