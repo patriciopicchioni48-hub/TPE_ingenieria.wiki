@@ -158,14 +158,6 @@ sequenceDiagram
 
 ---
 
-### Decisiones Arquitectónicas Registradas (ADR - Resumen)
-
-* **ADR-03-01:** Uso de *Circuit Breaker* obligatorio en todas las llamadas de salida a proveedores externos para mitigar fallos en cascada.
-* **ADR-03-02:** Desacoplamiento de la ingesta de correos y actualización de reservas mediante colas de mensajes asíncronas para preservar la latencia de respuesta al usuario web y móvil.
-* **ADR-03-03:** Despliegue en modo *Active-Active* de la aplicación monolítica modular detrás de un balanceador de carga con persistencia relacional en alta disponibilidad.
-
----
-
 ## Paso 7: Analizar el diseño y el cumplimientos de los driver seleccionados en esta iteración
 
 | Driver / ID | Decisiones de Diseño Tomadas durante la Iteración 3 | Estado |
@@ -176,8 +168,6 @@ sequenceDiagram
 
 ---
 
-### Conclusión y Próximos Pasos de la Iteración 3
+### Conclusión de la Iteración 3
 
 La incorporación de tácticas de resiliencia (como *Circuit Breaker* y colas asíncronas) junto con una infraestructura tolerante a fallos permite a Trotamundos mitigar los riesgos derivados de la inestabilidad de los sistemas externos de transporte y correo, blindando la disponibilidad general de la plataforma.
-
-* **Próximos Pasos (Iteración 4):** Enfocar el diseño en **Seguridad y Privacidad (QA-05)** para el acceso cifrado a las bandejas de correo electrónico, gestión de tokens OAuth con proveedores de correo y encriptación de datos sensibles de los viajeros en reposo y tránsito.
