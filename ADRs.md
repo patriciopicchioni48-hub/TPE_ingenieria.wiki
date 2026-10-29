@@ -458,11 +458,11 @@ El prototipo simula la caída de un proveedor externo y verifica que el *Circuit
 Tácticas de resiliencia *Ping/Echo*, *Retry*, *Discard message* y *Shield*. Relacionado con ADR-09 y ADR-07. Drivers: QA-02, QA-04.1.
 
 
-## ADR-11: Diseño e Implementación Asíncrona del Módulo de Recomendaciones (Opción A)
+## ADR-11: Diseño e Implementación Asíncrona del Módulo de Recomendaciones
 
 ### Contexto y planteamiento del problema
 
-La especificación requiere incorporar un Módulo Avanzado (Opción A) que analice el historial y las preferencias de los usuarios para sugerir proactivamente alternativas de alojamiento, transporte o rutas, aplicando un esquema de optimización continua mediante *feedback* del usuario (*Human-in-the-loop*). Los cálculos algorítmicos predictivos son altamente intensivos en CPU y memoria. Si este módulo procesa la información de forma síncrona contra la base de datos principal, se violará el estricto umbral de latencia de 800ms (QA-01) y se saturará el núcleo transaccional durante los picos de tráfico de 2 millones de usuarios activos semanales (QA-03).
+La especificación requiere incorporar un Módulo Avanzado que analice el historial y las preferencias de los usuarios para sugerir proactivamente alternativas de alojamiento, transporte o rutas, aplicando un esquema de optimización continua mediante *feedback* del usuario (*Human-in-the-loop*). Los cálculos algorítmicos predictivos son altamente intensivos en CPU y memoria. Si este módulo procesa la información de forma síncrona contra la base de datos principal, se violará el estricto umbral de latencia de 800ms (QA-01) y se saturará el núcleo transaccional durante los picos de tráfico de 2 millones de usuarios activos semanales (QA-03).
 
 ### Factores de decisión
 
