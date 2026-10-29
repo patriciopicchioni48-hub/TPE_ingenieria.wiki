@@ -75,7 +75,7 @@ Se introduce un *Message Broker* (ej. RabbitMQ o Redis Streams) para manejar las
 
 ## Paso 6: Dibujar las vistas arquitectonicas y registrar las decisiones arquitectonicas
 
-En esta iteración se incorpora la vista de despliegue y flujo de resiliencia, mostrando cómo interactúan los componentes de alta disponibilidad y el aislamiento ante fallos externos:
+Vista de despliegue y flujo de resiliencia, mostrando cómo interactúan los componentes de alta disponibilidad y el aislamiento ante fallos externos:
 
 ```mermaid
 graph TD
@@ -94,6 +94,21 @@ graph TD
     
     C1 & C2 -->|Persistencia| G[(PostgreSQL Master)]
     G -->|Replicación| H[(PostgreSQL Standby)]
+```
+
+Vista de Estados: Circuit Breaker en Integración con Terceros
+
+```mermaid
+stateDiagram-v2
+    [*] --> CLOSED : Operación Normal
+    
+    CLOSED --> OPEN : Fallos superan el umbral (Tasa de error > X%)
+    note right of OPEN : Corta llamadas externas.\nDevuelve Fallback inmediato.\nEvita Thread Starvation.
+    
+    OPEN --> HALF_OPEN : Expira tiempo de espera (Sleep Window)
+    
+    HALF_OPEN --> CLOSED : Peticiones de prueba exitosas
+    HALF_OPEN --> OPEN : Petición de prueba falla
 ```
 
 ### Decisiones Arquitectónicas Registradas (ADR - Resumen)
