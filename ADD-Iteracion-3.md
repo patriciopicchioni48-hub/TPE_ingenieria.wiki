@@ -77,22 +77,23 @@ Se introduce un *Message Broker* (ej. RabbitMQ o Redis Streams) para manejar las
 
 En esta iteración se incorpora la vista de despliegue y flujo de resiliencia, mostrando cómo interactúan los componentes de alta disponibilidad y el aislamiento ante fallos externos:
 
-```text
- [ Clientes Web / Móvil ]
-           │
-           ▼
-  [ Balanceador de Carga ] ◄── (Distribución de tráfico QA-02)
-     │                │
-     ▼                ▼
-[Instancia 1]    [Instancia 2]  (Monolito Modular - Múltiples Réplicas)
-     │                │
-     └────────┬───────┘
-              │
-              ├──► [ Message Broker (Cola Asíncrona) ] ──► [ Integración con 3ros ] ──[Circuit Breaker]──► [ APIs Externas ]
-              │                                                                                   (Aerolíneas / Hoteles)
-              ▼
-    [ PostgreSQL (Master) ] ──(Replicación)──► [ PostgreSQL (Standby) ]
+```mermaid
+graph TD
+    A[Clientes Web / Móvil] -->|Distribución de tráfico QA-02| B[Balanceador de Carga]
+    B --> C1[Instancia 1]
+    B --> C2[Instancia 2]
+    
+    subgraph Monolito Modular - Múltiples Réplicas
+        C1
+        C2
+    end
 
+    C1 & C2 -->|Procesamiento Asíncrono| D[Message Broker - Colas]
+    D --> E[Integración con 3ros]
+    E -->|Circuit Breaker| F[APIs Externas: Aerolíneas / Hoteles]
+    
+    C1 & C2 -->|Persistencia| G[(PostgreSQL Master)]
+    G -->|Replicación| H[(PostgreSQL Standby)]
 ```
 
 ### Decisiones Arquitectónicas Registradas (ADR - Resumen)
