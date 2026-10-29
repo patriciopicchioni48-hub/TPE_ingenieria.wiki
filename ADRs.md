@@ -512,4 +512,40 @@ El prototipo deberá exponer un *endpoint* de lectura rápida (`GET /recomendaci
 
 ### Más información
 
-Tácticas de Rendimiento y Escalabilidad *Descouple*, *Defer message processing* y *Introduce concurrency*. Relacionado con ADR-01 (Monolito Modular) y ADR-09 (Message Broker). Drivers: QA-01, QA-03, QA-06, RF-Opción A.
+Tácticas de Rendimiento y Escalabilidad *Descouple*, *Defer message processing* y *Introduce concurrency*. Relacionado con ADR-01 (Monolito Modular) y ADR-09 (Message Broker). Drivers: QA-01, QA-03, QA-06, RF.
+
+## ADR-12: Implementación de Autenticación Stateless (JWT) y Autorización OAuth2
+
+### Contexto y planteamiento del problema
+
+El sistema Trotamundos maneja información altamente sensible y requiere escanear los buzones de correo de los usuarios (CU-08) para automatizar la creación de itinerarios. El diseño debe garantizar la seguridad y privacidad (QA-05) de forma estricta: es inaceptable almacenar contraseñas de correos de terceros. Paralelamente, el mecanismo de inicio de sesión de la plataforma debe soportar 2 millones de usuarios activos (QA-03), por lo que una validación de sesión basada en estado (que requiera consultar la base de datos por cada petición HTTP) generaría un cuello de botella masivo.
+
+### Factores de decisión
+
+- QA-05 (Seguridad y Privacidad): asegurar la plataforma y autorizar el acceso a APIs de correo (Gmail, Outlook) de forma delegada y segura.
+- QA-03 (Escalabilidad): evitar estados de sesión centralizados que limiten el crecimiento horizontal del Monolito Modular.
+- QA-01.2 (Latencia): la validación de identidad no debe sumar penalizaciones de tiempo significativas a las consultas de la API.
+
+### Opciones consideradas
+
+- A. Gestión propia de sesiones con estado en base de datos + solicitud manual de credenciales de correo (IMAP básico).
+- B. Sesiones con estado distribuidas (ej. Redis Session Store) + OAuth2 para correos.
+- C. Identity Provider (IdP) Externo + Autenticación Stateless (JWT) + Autorización Delegada OAuth2.
+
+### Resultado de la decisión
+
+Opción elegida: **C**, delegar la autenticación de usuarios a un Proveedor de Identidad externo (ej. Auth0, AWS Cognito) utilizando tokens JWT sin estado. Para el escaneo de correos, se utilizará estrictamente el protocolo OAuth2 solicitando permisos de lectura (`mail.read`), almacenando únicamente el *Refresh Token* cifrado criptográficamente en reposo en la capa de datos.
+
+### Consecuencias
+
+- Bueno, porque protege QA-05 al máximo estándar de la industria; Trotamundos jamás toca ni conoce la contraseña del correo electrónico del usuario.
+- Bueno, porque la validación de un JWT es una operación matemática local en la CPU de cada instancia del servidor, logrando escalabilidad infinita (QA-03) y latencia casi nula (QA-01.2).
+- Malo, porque introduce dependencia de un servicio de identidad de terceros y agrega la complejidad de gestionar el ciclo de vida, la revocación y expiración de tokens asimétricos.
+
+### Confirmación
+
+El prototipo deberá incluir un *middleware* de seguridad que rechace cualquier petición a `/viajes` sin un token JWT válido. La integración de correos requerirá pasar por el flujo de consentimiento explícito de Google o Microsoft.
+
+### Más información
+
+Tácticas de Seguridad *Authenticate users*, *Authorize access* y *Encrypt data*. Relacionado con ADR-01 (Monolito escalable). Drivers: QA-05, QA-03, CU-08.
