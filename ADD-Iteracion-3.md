@@ -17,8 +17,6 @@ En esta iteración 3, profundizamos en los mecanismos de resiliencia y la infrae
 
 ---
 
-Aquí tienes la actualización del **Paso 4** incluyendo una **Alternativa C** (Caché Agresiva y Respuestas de Respaldo / Estrategia *Cache-First*) y la justificación de por qué se descarta, manteniendo exactamente el mismo estilo formal y metodológico del documento.
-
 ---
 
 ### Paso 4: Seleccionar conceptos y diseños (Patrones y tácticas)
