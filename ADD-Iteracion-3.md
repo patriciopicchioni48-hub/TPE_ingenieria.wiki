@@ -1,1 +1,106 @@
-kk
+## Paso 2: Seleccionar los drivers a diseñar (Iteración 3)
+
+**Objetivo de la Iteración 3:** Garantizar la alta disponibilidad del sistema (**QA-02**) frente a caídas de infraestructura o fallas parciales, y dotar a la plataforma de robustez, tolerancia a fallos y resiliencia (**QA-04.1**, **QA-01.1**) ante interrupciones, latencia elevada o caídas en los sistemas externos de transporte, proveedores de correo y servicios de terceros.
+
+* **QA-02 (Disponibilidad):** Máximo 5 minutos de inactividad no planificada por mes, asegurando la continuidad operativa del panel de control y la consulta de itinerarios (CU-01, CU-03).
+* **QA-04.1 y QA-01.1 (Interoperabilidad, Rendimiento y Latencia con terceros):** Asegurar que las fallas o lentitudes en las APIs externas (aerolíneas, hoteles, agencias) no degraden el rendimiento general de Trotamundos ni provoquen la caída en cascada del sistema, cumpliendo con los plazos de actualización previstos (QA-01.1).
+
+---
+
+## Paso 3: Definir qué elemento del sistema voy a diseñar
+
+En esta iteración 3, profundizamos en los mecanismos de resiliencia y la infraestructura operativa del monolito modular, enfocándonos específicamente en:
+
+1. **El subsistema de Integración con Terceros y su estrategia de resiliencia** (aislamiento de fallos externos).
+2. **La capa de infraestructura y despliegue de alta disponibilidad** (balanceo de carga, redundancia de instancias y persistencia tolerante a fallos).
+3. **El procesamiento asíncrono y la gestión de colas** para las tareas de sincronización e ingesta de correos, desacoplando los flujos críticos de las respuestas de servicios externos inestables.
+
+---
+
+## Paso 4: Seleccionar conceptos y diseños (Patrones y tácticas)
+
+Para satisfacer los requerimientos de disponibilidad y resiliencia ante proveedores externos poco confiables, se evalúan las siguientes alternativas de diseño:
+
+### Alternativa A: Comunicación Síncrona Directa y Bloqueante
+
+Las peticiones hacia las aerolíneas, hoteles o servicios de correo se realizan de forma directa y síncrona mediante llamadas HTTP desde los hilos de la aplicación web.
+
+* *Análisis frente a QA-04.1 / QA-01.1:* Si un proveedor externo experimenta latencia extrema o cae, los hilos del servidor de Trotamundos se bloquean esperando la respuesta. Esto agota el pool de conexiones, genera una reacción en cadena (*thread starvation*) y provoca que la aplicación completa deje de responder, incumpliendo gravemente **QA-02** (Disponibilidad).
+
+### Alternativa B: Desacoplamiento Asíncrono, Patrón Circuit Breaker y Reintentos con Backoff Exponencial (Seleccionada)
+
+Se introduce un *Message Broker* (ej. RabbitMQ o Redis Streams) para manejar las tareas de sincronización de forma asíncrona, combinándolo con el patrón **Circuit Breaker** (Cortacircuito) y políticas de reintento inteligente en el módulo de *Integración con Terceros*.
+
+* *Análisis frente a QA-04.1 / QA-01.1:* Cuando un servicio externo falla repetidamente, el *Circuit Breaker* abre el circuito y evita enviar nuevas peticiones que agoten recursos, devolviendo respuestas almacenadas en caché o degradando la funcionalidad de forma controlada sin afectar el núcleo del sistema. Las operaciones de sincronización pesadas se encolan y se procesan en segundo plano de manera asíncrona.
+* *Análisis frente a QA-02 (Disponibilidad):* Al aislar las fallas externas y utilizar múltiples instancias del monolito modular detrás de un balanceador de carga con una base de datos de alta disponibilidad (Master-Standby con failover automático), se asegura que el impacto de cualquier proveedor externo sea nulo sobre la disponibilidad global de la plataforma.
+
+**Conclusión:** Se selecciona la **Alternativa B**, ya que garantiza el aislamiento de fallos externos y protege la disponibilidad del sistema ante interrupciones de terceros.
+
+---
+
+## Paso 5: Instanciar los elementos de la arquitectura, asignar responsabilidades y definir interacciones
+
+### Tabla de Decisiones de Diseño
+
+| ID | Decisión de Diseño | Ubicación | Decisión | Justificación |
+| --- | --- | --- | --- | --- |
+| **8** | **Incorporar un Broker de Mensajes para operaciones asíncronas** | Infraestructura de comunicación entre *Planificador de tareas*, *Procesamiento de correo*, *Integración con terceros* y *Gestión de reservas* | Utilizar un sistema de colas de mensajes (Message Broker) para procesar de forma asíncrona la ingesta de correos y las sincronizaciones con APIs externas. | Evita que las tareas pesadas o lentas bloqueen los hilos de atención al usuario y protege el sistema ante picos de tráfico en las integraciones externas. Responde a **QA-01.1** y **QA-02**. |
+| **9** | **Implementar el Patrón Circuit Breaker** | Módulo *Integración con Terceros* | Integrar una política de cortacircuito en las llamadas HTTP hacia proveedores externos (aerolíneas, hoteles, agencias). | Si un proveedor externo presenta caídas o latencia crítica, el circuito se abre temporalmente, evitando el agotamiento de recursos del servidor y protegiendo la disponibilidad general del sistema (**QA-02**). |
+| **10** | **Estrategia de Reintentos con Exponential Backoff y Jitter** | Módulo *Integración con Terceros* y *Planificador de tareas* | Configurar reintentos automáticos progresivos con intervalos aleatorios (*jitter*) ante fallos transitorios de red o de APIs externas. | Permite recuperar operaciones fallidas sin saturar los servicios de los proveedores externos cuando estos comienzan a recuperarse de una caída. |
+| **11** | **Redundancia Activa y Base de Datos con Failover** | Infraestructura general de despliegue | Desplegar múltiples instancias del monolito modular detrás de un balanceador de carga y configurar una base de datos PostgreSQL con replicación primaria-secundaria (*Master-Standby*). | Garantiza el cumplimiento de **QA-02** (máximo 5 minutos de inactividad mensual), permitiendo que si una instancia del servidor o el nodo primario de base de datos falla, el tráfico sea redirigido automáticamente sin interrupción perceptible para el usuario. |
+
+### Responsabilidades y Comunicaciones Resultantes (Actualización)
+
+| Módulo / Componente | Responsabilidad Adicional en la Iteración 3 | Comunicaciones / Interacciones |
+| --- | --- | --- |
+| **Integración con Terceros** | Gestionar los estados del *Circuit Breaker*, aplicar reintentos con *Backoff* y manejar respuestas de *fallback* ante caídas de proveedores. | Proveedores externos, *Gestión de reservas*, *Message Broker*. |
+| **Message Broker (Cola de Mensajes)** | Encolar, persistir temporalmente y despachar eventos asíncronos de sincronización y escaneo de correo. | *Planificador de tareas*, *Procesamiento de correo*, *Integración con Terceros*. |
+| **Capa de Infraestructura (Balanceador + DB Replicada)** | Distribuir el tráfico entrante de clientes web/móvil y asegurar la persistencia tolerante a fallos. | Clientes (Web / Móvil), Instancias del Monolito Modular, Base de Datos Primaria/Secundaria. |
+
+---
+
+## Paso 6: Dibujar las vistas arquitectonicas y registrar las decisiones arquitectonicas
+
+En esta iteración se incorpora la vista de despliegue y flujo de resiliencia, mostrando cómo interactúan los componentes de alta disponibilidad y el aislamiento ante fallos externos:
+
+```text
+ [ Clientes Web / Móvil ]
+           │
+           ▼
+  [ Balanceador de Carga ] ◄── (Distribución de tráfico QA-02)
+     │                │
+     ▼                ▼
+[Instancia 1]    [Instancia 2]  (Monolito Modular - Múltiples Réplicas)
+     │                │
+     └────────┬───────┘
+              │
+              ├──► [ Message Broker (Cola Asíncrona) ] ──► [ Integración con 3ros ] ──[Circuit Breaker]──► [ APIs Externas ]
+              │                                                                                   (Aerolíneas / Hoteles)
+              ▼
+    [ PostgreSQL (Master) ] ──(Replicación)──► [ PostgreSQL (Standby) ]
+
+```
+
+### Decisiones Arquitectónicas Registradas (ADR - Resumen)
+
+* **ADR-03-01:** Uso de *Circuit Breaker* obligatorio en todas las llamadas de salida a proveedores externos para mitigar fallos en cascada.
+* **ADR-03-02:** Desacoplamiento de la ingesta de correos y actualización de reservas mediante colas de mensajes asíncronas para preservar la latencia de respuesta al usuario web y móvil.
+* **ADR-03-03:** Despliegue en modo *Active-Active* de la aplicación monolítica modular detrás de un balanceador de carga con persistencia relacional en alta disponibilidad.
+
+---
+
+## Paso 7: Analizar el diseño y el cumplimientos de los driver seleccionados en esta iteración
+
+| Driver / ID | Decisiones de Diseño Tomadas durante la Iteración 3 | Estado |
+| --- | --- | --- |
+| **QA-02 — Disponibilidad** | Se diseñó una infraestructura con redundancia activa (*Active-Active*), balanceo de carga, failover de base de datos y aislamiento de fallos externos mediante *Circuit Breaker* y colas de mensajes, asegurando el límite operativo de inactividad menor a 5 minutos mensuales. | **Abordado** |
+| **QA-04.1 — Interoperabilidad (Terceros)** | Se implementó el patrón *Circuit Breaker*, políticas de reintento con *Exponential Backoff* y manejo de caídas de proveedores para que la interoperabilidad externa no comprometa la estabilidad del sistema. | **Abordado** |
+| **QA-01.1 — Rendimiento y latencia (Actualizaciones)** | Se trasladó el procesamiento de actualizaciones y consultas externas masivas a un modelo asíncrono mediante un *Message Broker*, liberando los hilos de atención al usuario y cumpliendo con la ventana máxima de actualización. | **Abordado** |
+
+---
+
+### Conclusión y Próximos Pasos de la Iteración 3
+
+La incorporación de tácticas de resiliencia (como *Circuit Breaker* y colas asíncronas) junto con una infraestructura tolerante a fallos permite a Trotamundos mitigar los riesgos derivados de la inestabilidad de los sistemas externos de transporte y correo, blindando la disponibilidad general de la plataforma.
+
+* **Próximos Pasos (Iteración 4):** Enfocar el diseño en **Seguridad y Privacidad (QA-05)** para el acceso cifrado a las bandejas de correo electrónico, gestión de tokens OAuth con proveedores de correo y encriptación de datos sensibles de los viajeros en reposo y tránsito.
